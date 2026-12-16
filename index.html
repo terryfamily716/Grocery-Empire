@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life of a CEO - Grocery Empire</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#0a0e17;color:#e0e0e0}
+.header{background:#111827;border-bottom:3px solid #22c55e;padding:12px 20px;display:flex;justify-content:space-between;align-items:center}
+.header h1{color:#22c55e;font-size:22px}
+.ticker{background:#1a1f2e;border:2px solid #facc15;border-radius:8px;padding:8px 16px;text-align:center}
+.ticker .price{font-size:28px;font-weight:900;color:#facc15}
+.ticker .change{font-size:14px;font-weight:700}
+.up{color:#4ade80}.down{color:#ef4444}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;padding:20px}
+.card{background:#1a1f2e;border-radius:10px;padding:16px;border:1px solid #334155}
+.card h2{font-size:16px;color:#60a5fa;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px}
+.stat{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #334155;font-size:14px}
+.stat:last-child{border-bottom:none}
+.stat .label{color:#9ca3af}
+.stat .val{font-weight:700;color:#fff}
+.btn{background:#22c55e;color:#000;border:none;border-radius:6px;padding:10px 20px;font-size:15px;font-weight:700;cursor:pointer;margin-top:10px}
+.btn:hover{background:#4ade80}
+.version{position:fixed;bottom:10px;right:10px;color:#facc15;font-size:11px;background:#0a0e17;padding:4px 8px;border-radius:4px}
+.log{max-height:200px;overflow-y:auto;font-size:12px;color:#9ca3af}
+.log div{padding:3px 0;border-bottom:1px solid #1a1f2e}
+</style>
+</head>
+<body>
+<div class="header">
+<h1>LIFE OF A CEO</h1>
+<div class="ticker"><div class="price" id="stockPrice">$50.00</div><div class="change up" id="stockChange">+0.00%</div></div>
+</div>
+<div class="dash">
+<div class="card"><h2>Company</h2><div class="stat"><span class="label">Cash</span><span class="val" id="cash">$50,000,000</span></div><div class="stat"><span class="label">Stores</span><span class="val" id="stores">300</span></div><div class="stat"><span class="label">Drivers</span><span class="val" id="drivers">750</span></div><div class="stat"><span class="label">Warehouse</span><span class="val" id="warehouse">350</span></div><div class="stat"><span class="label">Day</span><span class="val" id="day">1</span></div></div>
+<div class="card"><h2>Fleet</h2><div class="stat"><span class="label">Tractors</span><span class="val" id="tractors">750</span></div><div class="stat"><span class="label">Trailers</span><span class="val" id="trailers">900</span></div><div class="stat"><span class="label">Forklifts</span><span class="val" id="forklifts">120</span></div><div class="stat"><span class="label">Avg Age (yrs)</span><span class="val" id="avgAge">0.0</span></div></div>
+<div class="card"><h2>Pricing Posture</h2><div class="stat"><span class="label">Grocery</span><span class="val" id="p-grocery">Moderate</span></div><div class="stat"><span class="label">Produce</span><span class="val" id="p-produce">Moderate</span></div><div class="stat"><span class="label">Dairy</span><span class="val" id="p-dairy">Moderate</span></div><div class="stat"><span class="label">Milk</span><span class="val" id="p-milk">Moderate</span></div><div class="stat"><span class="label">Frozen</span><span class="val" id="p-frozen">Moderate</span></div></div>
+<div class="card"><h2>Events Log</h2><div class="log" id="log"></div></div>
+</div>
+<button class="btn" onclick="nextDay()" style="margin:0 20px">Advance Day</button>
+<div class="version">12.16.26 V0.01</div>
+<script>
+const game={
+ company:{name:"Hartwell's Family Markets",cash:50000000,stockPrice:50.00,stockPrev:50.00,day:1,stores:300,dc:{name:"Central Distribution",pickers:200,loaders:100,forkliftDrivers:50}},
+ drivers:[],warehouse:[],fleet:{tractors:750,trailers:900,forklifts:120,modelYear:2026},
+ pricing:{grocery:"moderate",produce:"moderate",dairy:"moderate",milk:"moderate",frozen:"moderate"},
+ cba:{wageScale:"standard",seniorityBidding:true,grievances:0,safetyRating:100},
+ events:[]
+};
+const roles={driver:{hourly:28},dispatcher:{hourly:32},supervisor:{hourly:38},manager:{salary:95000},picker:{hourly:19},loader:{hourly:20},forklift:{hourly:24},mechanic:{hourly:30}};
+const firstNames=["Marcus","Rosa","Diego","Elena","James","Sofia","Carlos","Ana","Luis","Maria","Tony","Grace","Victor","Nina","Omar","Lily"];
+const lastNames=["Ruiz","Delgado","Torres","Mendez","Patel","Okafor","Vasquez","Chen","Nguyen","Brooks","Foster","Reyes","Santos","Kim","Garcia","Lopez"];
+function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function name(){return firstNames[rand(0,firstNames.length-1)]+" "+lastNames[rand(0,lastNames.length-1)];}
+function hire(role,count){for(let i=0;i<count;i++){const p={name:name(),role:role,pay:roles[role].hourly||roles[role].salary,specialty:["route pro","safety first","speed demon","team player","night owl","steady hand"][rand(0,5)],attitude:["positive","neutral","gruff","eager","burned out"][rand(0,4)]};if(role==='driver')game.drivers.push(p);else game.warehouse.push(p);}}
+hire("driver",750);hire("picker",200);hire("loader",100);hire("forklift",50);hire("dispatcher",12);hire("supervisor",18);hire("manager",6);hire("mechanic",15);
+function log(msg){game.events.unshift({day:game.company.day,msg:msg});if(game.events.length>50)game.events.pop();renderLog();}
+function renderLog(){document.getElementById("log").innerHTML=game.events.map(e=>`<div>Day ${e.day}: ${e.msg}</div>`).join("");}
+function render(){
+ document.getElementById("stockPrice").textContent="$"+game.company.stockPrice.toFixed(2);
+ const chg=((game.company.stockPrice-game.company.stockPrev)/game.company.stockPrev*100).toFixed(2);
+ const el=document.getElementById("stockChange");el.textContent=(chg>=0?"+":"")+chg+"%";el.className="change "+(chg>=0?"up":"down");
+ document.getElementById("cash").textContent="$"+game.company.cash.toLocaleString();
+ document.getElementById("day").textContent=game.company.day;
+ document.getElementById("avgAge").textContent=((game.company.day)/365).toFixed(1);
+}
+function nextDay(){
+ game.company.day++;
+ game.company.stockPrev=game.company.stockPrice;
+ const rev=rand(180000,260000);
+ const costs=rand(140000,190000);
+ game.company.cash+=rev-costs;
+ game.company.stockPrice+=((rev-costs)/1000000)*rand(0.5,1.5)*(Math.random()>0.3?1:-0.5);
+ if(game.company.stockPrice<10)game.company.stockPrice=10;
+ log(`Day ${game.company.day-1} closed: revenue $`+rev.toLocaleString()+`, costs $`+costs.toLocaleString()+`. Stock `+(game.company.stockPrice>game.company.stockPrev?"rose":"fell")+".");
+ if(game.company.day%7===0){const g=rand(0,3);game.cba.grievances+=g;if(g>0)log(g+" new grievance(s) filed.");}
+ if(Math.random()<0.05){log("BREAKDOWN: Forklift #"+rand(1,120)+" down, shop queue.");game.company.stockPrice-=0.15;}
+ render();
+}
+log("Hartwell's Family Markets founded. 300 stores, 1 DC, fleet new for 2026. You are CEO.");
+render();
+</script>
+</body>
+</html>
