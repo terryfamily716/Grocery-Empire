@@ -24,11 +24,22 @@ body{font-family:Arial,sans-serif;background:#0a0e17;color:#e0e0e0}
 .btn{background:#22c55e;color:#000;border:none;border-radius:6px;padding:10px 20px;font-size:15px;font-weight:700;cursor:pointer;margin-top:10px}
 .btn:hover{background:#4ade80}
 .version{position:fixed;bottom:10px;right:10px;color:#facc15;font-size:11px;background:#0a0e17;padding:4px 8px;border-radius:4px}
-.log{max-height:200px;overflow-y:auto;font-size:12px;color:#9ca3af}
-.log div{padding:3px 0;border-bottom:1px solid #1a1f2e}
+.log{max-height:350px;overflow-y:auto;font-size:14px;color:#9ca3af}
+.log div{padding:5px 0;border-bottom:1px solid #1a1f2e}
 .roster{max-height:300px;overflow-y:auto;font-size:12px}
 .roster div{padding:4px 0;border-bottom:1px solid #334155;display:flex;justify-content:space-between}
 .roster .yrs{color:#facc15;font-weight:700}
+.price-opt{cursor:pointer;padding:2px 8px;border-radius:4px;border:1px solid #334155}
+.price-opt:hover{border-color:#60a5fa}
+.price-opt.aggressive{color:#ef4444;border-color:#ef4444}
+.price-opt.moderate{color:#facc15;border-color:#facc15}
+.price-opt.greedy{color:#f97316;border-color:#f97316}
+.roster-btn{cursor:pointer;color:#60a5fa;text-decoration:underline}
+.overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.85);z-index:100;overflow-y:auto;padding:20px}
+.overlay.open{display:block}
+.overlay-card{background:#1a1f2e;border-radius:10px;padding:20px;max-width:640px;margin:0 auto}
+.overlay-card h2{color:#60a5fa;margin-bottom:12px}
+.close-btn{background:#ef4444;color:#fff;border:none;border-radius:6px;padding:8px 16px;cursor:pointer;margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -39,57 +50,30 @@ body{font-family:Arial,sans-serif;background:#0a0e17;color:#e0e0e0}
 <div class="dash">
 <div class="card"><h2>Company</h2><div class="stat"><span class="label">Cash</span><span class="val" id="cash">$50,000,000</span></div><div class="stat"><span class="label">Stores</span><span class="val" id="stores">300</span></div><div class="stat"><span class="label">Day</span><span class="val" id="day">1</span></div></div>
 <div class="card"><h2>Fleet</h2><div class="stat"><span class="label">Tractors</span><span class="val" id="tractors">750</span></div><div class="stat"><span class="label">Trailers</span><span class="val" id="trailers">900</span></div><div class="stat"><span class="label">Forklifts</span><span class="val" id="forklifts">120</span></div><div class="stat"><span class="label">Avg Age (yrs)</span><span class="val" id="avgAge">0.0</span></div></div>
-<div class="card"><h2>Roster</h2><div class="stat"><span class="label">Drivers</span><span class="val" id="r-drivers">750</span></div><div class="stat"><span class="label">Pickers</span><span class="val" id="r-pickers">200</span></div><div class="stat"><span class="label">Loaders</span><span class="val" id="r-loaders">100</span></div><div class="stat"><span class="label">Forklift Ops</span><span class="val" id="r-forklift">50</span></div><div class="stat"><span class="label">Dispatchers</span><span class="val" id="r-dispatchers">12</span></div><div class="stat"><span class="label">Supervisors</span><span class="val" id="r-supervisors">18</span></div><div class="stat"><span class="label">Managers</span><span class="val" id="r-managers">6</span></div><div class="stat"><span class="label">Mechanics</span><span class="val" id="r-mechanics">15</span></div><div class="roster" id="roster"></div></div>
-<div class="card"><h2>Pricing Posture</h2><div class="stat"><span class="label">Grocery</span><span class="val" id="p-grocery">Moderate</span></div><div class="stat"><span class="label">Produce</span><span class="val" id="p-produce">Moderate</span></div><div class="stat"><span class="label">Dairy</span><span class="val" id="p-dairy">Moderate</span></div><div class="stat"><span class="label">Milk</span><span class="val" id="p-milk">Moderate</span></div><div class="stat"><span class="label">Frozen</span><span class="val" id="p-frozen">Moderate</span></div></div>
+<div class="card"><h2>Roster</h2><div class="stat"><span class="label">Drivers</span><span class="roster-btn" id="r-drivers" onclick="showRoster('drivers')">750</span></div><div class="stat"><span class="label">Pickers</span><span class="roster-btn" id="r-pickers" onclick="showRoster('pickers')">200</span></div><div class="stat"><span class="label">Loaders</span><span class="roster-btn" id="r-loaders" onclick="showRoster('loaders')">100</span></div><div class="stat"><span class="label">Forklift Ops</span><span class="roster-btn" id="r-forklift" onclick="showRoster('forklift')">50</span></div><div class="stat"><span class="label">Dispatchers</span><span class="roster-btn" id="r-dispatchers" onclick="showRoster('dispatchers')">12</span></div><div class="stat"><span class="label">Supervisors</span><span class="roster-btn" id="r-supervisors" onclick="showRoster('supervisors')">18</span></div><div class="stat"><span class="label">Managers</span><span class="roster-btn" id="r-managers" onclick="showRoster('managers')">6</span></div><div class="stat"><span class="label">Mechanics</span><span class="roster-btn" id="r-mechanics" onclick="showRoster('mechanics')">15</span></div></div>
+<div class="card"><h2>Pricing Posture</h2><div class="stat"><span class="label">Grocery</span><span class="price-opt moderate" id="p-grocery" onclick="cyclePrice('grocery')">Moderate</span></div><div class="stat"><span class="label">Produce</span><span class="price-opt moderate" id="p-produce" onclick="cyclePrice('produce')">Moderate</span></div><div class="stat"><span class="label">Dairy</span><span class="price-opt moderate" id="p-dairy" onclick="cyclePrice('dairy')">Moderate</span></div><div class="stat"><span class="label">Milk</span><span class="price-opt moderate" id="p-milk" onclick="cyclePrice('milk')">Moderate</span></div><div class="stat"><span class="label">Frozen</span><span class="price-opt moderate" id="p-frozen" onclick="cyclePrice('frozen')">Moderate</span></div></div>
 <div class="card"><h2>Events Log</h2><div class="log" id="log"></div></div>
 </div>
 <button class="btn" onclick="nextDay()" style="margin:0 20px">Advance Day</button>
-<div class="version">12.16.26 V0.02</div>
+<div class="version">12.16.26 V0.03</div>
+<div class="overlay" id="overlay"><div class="overlay-card"><button class="close-btn" onclick="closeRoster()">Close</button><h2 id="overlay-title"></h2><div class="roster" id="overlay-roster"></div></div></div>
 <script>
-const game={
- company:{name:"Terry's Family Markets",ticker:"TFM",cash:50000000,stockPrice:50.00,stockPrev:50.00,day:1,stores:300,dc:{name:"Central Distribution",pickers:200,loaders:100,forkliftDrivers:50}},
- drivers:[],warehouse:[],staff:[],fleet:{tractors:750,trailers:900,forklifts:120,modelYear:2026},
- pricing:{grocery:"moderate",produce:"moderate",dairy:"moderate",milk:"moderate",frozen:"moderate"},
- cba:{wageScale:"standard",seniorityBidding:true,grievances:0,safetyRating:100},
- events:[]
-);
-const roles={driver:{hourly:28},dispatcher:{hourly:32},supervisor:{hourly:38},manager:{salary:95000},picker:{hourly:19},loader:{hourly:20},forklift:{hourly:24},mechanic:{hourly:30}};
-const firstNames=["Marcus","Rosa","Diego","Elena","James","Sofia","Carlos","Ana","Luis","Maria","Tony","Grace","Victor","Nina","Omar","Lily"];
-const lastNames=["Ruiz","Delgado","Torres","Mendez","Patel","Okafor","Vasquez","Chen","Nguyen","Brooks","Foster","Reyes","Santos","Kim","Garcia","Lopez"];
-function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
-function name(){return firstNames[rand(0,firstNames.length-1)]+" "+lastNames[rand(0,lastNames.length-1)];}
-function hire(role,count,bucket){for(let i=0;i<count;i++){const p={name:name(),role:role,pay:roles[role].hourly||roles[role].salary,specialty:["route pro","safety first","speed demon","team player","night owl","steady hand"][rand(0,5)],attitude:["positive","neutral","gruff","eager","burned out"][rand(0,4)],years:rand(0,15)};bucket.push(p);}}
-hire("driver",750,game.drivers);hire("picker",200,game.warehouse);hire("loader",100,game.warehouse);hire("forklift",50,game.warehouse);hire("dispatcher",12,game.staff);hire("supervisor",18,game.staff);hire("manager",6,game.staff);hire("mechanic",15,game.staff);
-function log(msg){game.events.unshift({day:game.company.day,msg:msg});if(game.events.length>50)game.events.pop();renderLog();}
-function renderLog(){document.getElementById("log").innerHTML=game.events.map(e=>`<div>Day ${e.day}: ${e.msg}</div>`).join("");}
-function renderRoster(){
- const all=[...game.drivers,...game.warehouse,...game.staff];
- document.getElementById("roster").innerHTML=all.slice(0,30).map(p=>`<div><span>${p.name} - ${p.role}</span><span class="yrs">${p.years} yrs</span></div>`).join("");
-}
-function render(){
- document.getElementById("stockPrice").textContent="$"+game.company.stockPrice.toFixed(2);
- const chg=((game.company.stockPrice-game.company.stockPrev)/game.company.stockPrev*100).toFixed(2);
- const el=document.getElementById("stockChange");el.textContent=(chg>=0?"+":"")+chg+"%";el.className="change "+(chg>=0?"up":"down");
- document.getElementById("cash").textContent="$"+game.company.cash.toLocaleString();
- document.getElementById("day").textContent=game.company.day;
- document.getElementById("avgAge").textContent=((game.company.day)/365).toFixed(1);
- renderRoster();
-}
-function nextDay(){
- game.company.day++;
- game.company.stockPrev=game.company.stockPrice;
- const rev=rand(180000,260000);
- const costs=rand(140000,190000);
- game.company.cash+=rev-costs;
- game.company.stockPrice+=((rev-costs)/1000000)*rand(0.5,1.5)*(Math.random()>0.3?1:-0.5);
- if(game.company.stockPrice<10)game.company.stockPrice=10;
- log(`Day ${game.company.day-1} closed: revenue $`+rev.toLocaleString()+`, costs $`+costs.toLocaleString()+`. Stock `+(game.company.stockPrice>game.company.stockPrev?"rose":"fell")+".");
- if(game.company.day%7===0){const g=rand(0,3);game.cba.grievances+=g;if(g>0)log(g+" new grievance(s) filed.");}
- if(Math.random()<0.05){log("BREAKDOWN: Forklift #"+rand(1,120)+" down, shop queue.");game.company.stockPrice-=0.15;}
- render();
-}
-log("Terry's Family Markets founded. 300 stores, 1 DC, fleet new for 2026. You are CEO.");
-render();
+const game={company:{name:"Terry's Family Markets",ticker:"TFM",cash:50000000,stockPrice:50.00,stockPrev:50.00,day:1,stores:300,dc:{name:"Central Distribution",pickers:200,loaders:100,forkliftDrivers:50}},drivers:[],warehouse:[],staff:[],fleet:{tractors:750,trailers:900,forklifts:120,modelYear:2026},pricing:{grocery:"moderate",produce:"moderate",dairy:"moderate",milk:"moderate",frozen:"moderate"},cba:{wageScale:"standard",seniorityBidding:true,grievances:0,safetyRating:100},events:[]}
+const roles={driver:{hourly:28},dispatcher:{hourly:32},supervisor:{hourly:38},manager:{salary:95000},picker:{hourly:19},loader:{hourly:20},forklift:{hourly:24},mechanic:{hourly:30}}
+const firstNames=["Marcus","Rosa","Diego","Elena","James","Sofia","Carlos","Ana","Luis","Maria","Tony","Grace","Victor","Nina","Omar","Lily"]
+const lastNames=["Ruiz","Delgado","Torres","Mendez","Patel","Okafor","Vasquez","Chen","Nguyen","Brooks","Foster","Reyes","Santos","Kim","Garcia","Lopez"]
+function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function nm(){return firstNames[rand(0,firstNames.length-1)]+" "+lastNames[rand(0,lastNames.length-1)]}
+function hire(role,count,bucket){for(let i=0;i<count;i++){bucket.push({name:nm(),role:role,pay:roles[role].hourly||roles[role].salary,specialty:["route pro","safety first","speed demon","team player","night owl","steady hand"][rand(0,5)],attitude:["positive","neutral","gruff","eager","burned out"][rand(0,4)],years:rand(0,15)})}}
+hire("driver",750,game.drivers);hire("picker",200,game.warehouse);hire("loader",100,game.warehouse);hire("forklift",50,game.warehouse);hire("dispatcher",12,game.staff);hire("supervisor",18,game.staff);hire("manager",6,game.staff);hire("mechanic",15,game.staff)
+function log(msg){game.events.unshift({day:game.company.day,msg:msg});if(game.events.length>50)game.events.pop();renderLog()}
+function renderLog(){document.getElementById("log").innerHTML=game.events.map(e=>`<div>Day ${e.day}: ${e.msg}</div>`).join("")}
+function render(){document.getElementById("stockPrice").textContent="$"+game.company.stockPrice.toFixed(2);const chg=((game.company.stockPrice-game.company.stockPrev)/game.company.stockPrev*100).toFixed(2);const el=document.getElementById("stockChange");el.textContent=(chg>=0?"+":"")+chg+"%";el.className="change "+(chg>=0?"up":"down");document.getElementById("cash").textContent="$"+game.company.cash.toLocaleString();document.getElementById("day").textContent=game.company.day;document.getElementById("avgAge").textContent=((game.company.day)/365).toFixed(1);["grocery","produce","dairy","milk","frozen"].forEach(k=>{const el=document.getElementById("p-"+k);el.textContent=game.pricing[k].charAt(0).toUpperCase()+game.pricing[k].slice(1);el.className="price-opt "+game.pricing[k]})}
+function cyclePrice(k){const opts=["aggressive","moderate","greedy"];const i=opts.indexOf(game.pricing[k]);game.pricing[k]=opts[(i+1)%3];const labels={aggressive:"Aggressive pricing boosts volume but squeezes margins",moderate:"Balanced pricing holds steady",greedy:"Greedy pricing spikes short-term profit but drives customers away"};log(k.charAt(0).toUpperCase()+k.slice(1)+" pricing set to "+game.pricing[k]+". "+labels[game.pricing[k]]+".");render()}
+function showRoster(type){const map={drivers:game.drivers,pickers:game.warehouse.filter(p=>p.role==="picker"),loaders:game.warehouse.filter(p=>p.role==="loader"),forklift:game.warehouse.filter(p=>p.role==="forklift"),dispatchers:game.staff.filter(p=>p.role==="dispatcher"),supervisors:game.staff.filter(p=>p.role==="supervisor"),managers:game.staff.filter(p=>p.role==="manager"),mechanics:game.staff.filter(p=>p.role==="mechanic")};const list=map[type]||[];document.getElementById("overlay-title").textContent=type.charAt(0).toUpperCase()+type.slice(1)+" ("+list.length+")";document.getElementById("overlay-roster").innerHTML=list.map(p=>`<div><span>${p.name} - ${p.specialty} - ${p.attitude}</span><span class="yrs">${p.years} yrs - $`+p.pay+"</span></div>").join("");document.getElementById("overlay").classList.add("open")}
+function closeRoster(){document.getElementById("overlay").classList.remove("open")}
+function nextDay(){game.company.day++;game.company.stockPrev=game.company.stockPrice;const rev=rand(180000,260000);const costs=rand(140000,190000);game.company.cash+=rev-costs;let stockMove=((rev-costs)/1000000)*rand(0.5,1.5)*(Math.random()>0.3?1:-0.5);["grocery","produce","dairy","milk","frozen"].forEach(k=>{if(game.pricing[k]==="aggressive")stockMove+=0.05;if(game.pricing[k]==="greedy")stockMove-=0.08});game.company.stockPrice+=stockMove;if(game.company.stockPrice<10)game.company.stockPrice=10;log(`Day ${game.company.day-1} closed: revenue $`+rev.toLocaleString()+`, costs $`+costs.toLocaleString()+`. Stock `+(game.company.stockPrice>game.company.stockPrev?"rose":"fell")+".");if(game.company.day%7===0){const g=rand(0,3);game.cba.grievances+=g;if(g>0)log(g+" new grievance(s) filed.");}if(Math.random()<0.05){log("BREAKDOWN: Forklift #"+rand(1,120)+" down, shop queue.");game.company.stockPrice-=0.15;}render()}
+log("Terry's Family Markets founded. 300 stores, 1 DC, fleet new for 2026. You are CEO.");render();
 </script>
 </body>
 </html>
