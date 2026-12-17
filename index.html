@@ -7,13 +7,16 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:Arial,sans-serif;background:#0a0e17;color:#e0e0e0}
-.header{background:#111827;border-bottom:3px solid #22c55e;padding:12px 20px;display:flex;justify-content:space-between;align-items:center}
+.header{background:#111827;border-bottom:3px solid #22c55e;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
 .header h1{color:#22c55e;font-size:22px}
 .ticker{background:#1a1f2e;border:2px solid #facc15;border-radius:8px;padding:8px 16px;text-align:center}
 .ticker .label{font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:1px}
 .ticker .price{font-size:28px;font-weight:900;color:#facc15}
 .ticker .change{font-size:14px;font-weight:700}
 .up{color:#4ade80}.down{color:#ef4444}
+.clock{background:#1a1f2e;border:2px solid #60a5fa;border-radius:8px;padding:8px 16px;text-align:center;min-width:180px}
+.clock .time{font-size:24px;font-weight:900;color:#60a5fa}
+.clock .date{font-size:12px;color:#9ca3af}
 .dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;padding:20px}
 .card{background:#1a1f2e;border-radius:10px;padding:16px;border:1px solid #334155}
 .card h2{font-size:16px;color:#60a5fa;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px}
@@ -23,12 +26,17 @@ body{font-family:Arial,sans-serif;background:#0a0e17;color:#e0e0e0}
 .stat .val{font-weight:700;color:#fff}
 .btn{background:#22c55e;color:#000;border:none;border-radius:6px;padding:10px 20px;font-size:15px;font-weight:700;cursor:pointer;margin-top:10px}
 .btn:hover{background:#4ade80}
+.btn-red{background:#ef4444;color:#fff}
+.btn-red:hover{background:#f87171}
+.btn-blue{background:#3b82f6;color:#fff}
+.btn-blue:hover{background:#60a5fa}
 .version{position:fixed;bottom:10px;right:10px;color:#facc15;font-size:11px;background:#0a0e17;padding:4px 8px;border-radius:4px}
 .log{max-height:350px;overflow-y:auto;font-size:14px;color:#9ca3af}
 .log div{padding:5px 0;border-bottom:1px solid #1a1f2e}
-.roster{max-height:300px;overflow-y:auto;font-size:12px}
-.roster div{padding:4px 0;border-bottom:1px solid #334155;display:flex;justify-content:space-between}
-.roster .yrs{color:#facc15;font-weight:700}
+.roster{max-height:400px;overflow-y:auto;font-size:13px}
+.roster-item{padding:8px 0;border-bottom:1px solid #334155;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.roster-item .info{flex:1}
+.roster-item .yrs{color:#facc15;font-weight:700}
 .price-opt{cursor:pointer;padding:2px 8px;border-radius:4px;border:1px solid #334155}
 .price-opt:hover{border-color:#60a5fa}
 .price-opt.aggressive{color:#ef4444;border-color:#ef4444}
@@ -37,43 +45,269 @@ body{font-family:Arial,sans-serif;background:#0a0e17;color:#e0e0e0}
 .roster-btn{cursor:pointer;color:#60a5fa;text-decoration:underline}
 .overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.85);z-index:100;overflow-y:auto;padding:20px}
 .overlay.open{display:block}
-.overlay-card{background:#1a1f2e;border-radius:10px;padding:20px;max-width:640px;margin:0 auto}
+.overlay-card{background:#1a1f2e;border-radius:10px;padding:20px;max-width:720px;margin:0 auto}
 .overlay-card h2{color:#60a5fa;margin-bottom:12px}
 .close-btn{background:#ef4444;color:#fff;border:none;border-radius:6px;padding:8px 16px;cursor:pointer;margin-bottom:12px}
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tab{padding:6px 12px;border-radius:6px;background:#334155;cursor:pointer;font-size:13px}
+.tab.active{background:#3b82f6;color:#fff}
+.applicant{background:#111827;border:1px solid #334155;border-radius:8px;padding:12px;margin-bottom:10px}
+.applicant h3{color:#facc15;margin-bottom:6px}
+.actions{display:flex;gap:8px;margin-top:8px}
 </style>
 </head>
 <body>
 <div class="header">
 <h1>LIFE OF A CEO</h1>
+<div class="clock"><div class="time" id="clockTime">--:--:--</div><div class="date" id="clockDate">--</div></div>
 <div class="ticker"><div class="label">TFM - Terry's Family Markets</div><div class="price" id="stockPrice">$50.00</div><div class="change up" id="stockChange">+0.00%</div></div>
 </div>
 <div class="dash">
-<div class="card"><h2>Company</h2><div class="stat"><span class="label">Cash</span><span class="val" id="cash">$50,000,000</span></div><div class="stat"><span class="label">Stores</span><span class="val" id="stores">300</span></div><div class="stat"><span class="label">Day</span><span class="val" id="day">1</span></div></div>
+<div class="card"><h2>Company</h2><div class="stat"><span class="label">Cash</span><span class="val" id="cash">$50,000,000</span></div><div class="stat"><span class="label">Stores</span><span class="val" id="stores">300</span></div><div class="stat"><span class="label">Month</span><span class="val" id="monthLabel">--</span></div></div>
 <div class="card"><h2>Fleet</h2><div class="stat"><span class="label">Tractors</span><span class="val" id="tractors">750</span></div><div class="stat"><span class="label">Trailers</span><span class="val" id="trailers">900</span></div><div class="stat"><span class="label">Forklifts</span><span class="val" id="forklifts">120</span></div><div class="stat"><span class="label">Avg Age (yrs)</span><span class="val" id="avgAge">0.0</span></div></div>
-<div class="card"><h2>Roster</h2><div class="stat"><span class="label">Drivers</span><span class="roster-btn" id="r-drivers" onclick="showRoster('drivers')">750</span></div><div class="stat"><span class="label">Pickers</span><span class="roster-btn" id="r-pickers" onclick="showRoster('pickers')">200</span></div><div class="stat"><span class="label">Loaders</span><span class="roster-btn" id="r-loaders" onclick="showRoster('loaders')">100</span></div><div class="stat"><span class="label">Forklift Ops</span><span class="roster-btn" id="r-forklift" onclick="showRoster('forklift')">50</span></div><div class="stat"><span class="label">Dispatchers</span><span class="roster-btn" id="r-dispatchers" onclick="showRoster('dispatchers')">12</span></div><div class="stat"><span class="label">Supervisors</span><span class="roster-btn" id="r-supervisors" onclick="showRoster('supervisors')">18</span></div><div class="stat"><span class="label">Managers</span><span class="roster-btn" id="r-managers" onclick="showRoster('managers')">6</span></div><div class="stat"><span class="label">Mechanics</span><span class="roster-btn" id="r-mechanics" onclick="showRoster('mechanics')">15</span></div></div>
+<div class="card"><h2>Roster</h2><div class="stat"><span class="label">Drivers</span><span class="roster-btn" id="r-drivers" onclick="showEmployees('drivers')">750</span></div><div class="stat"><span class="label">Warehouse</span><span class="roster-btn" id="r-warehouse" onclick="showEmployees('warehouse')">350</span></div><div class="stat"><span class="label">Staff</span><span class="roster-btn" id="r-staff" onclick="showEmployees('staff')">51</span></div><div class="stat"><span class="label">All Employees</span><span class="roster-btn" onclick="showEmployees('all')">View Full Roster</span></div></div>
 <div class="card"><h2>Pricing Posture</h2><div class="stat"><span class="label">Grocery</span><span class="price-opt moderate" id="p-grocery" onclick="cyclePrice('grocery')">Moderate</span></div><div class="stat"><span class="label">Produce</span><span class="price-opt moderate" id="p-produce" onclick="cyclePrice('produce')">Moderate</span></div><div class="stat"><span class="label">Dairy</span><span class="price-opt moderate" id="p-dairy" onclick="cyclePrice('dairy')">Moderate</span></div><div class="stat"><span class="label">Milk</span><span class="price-opt moderate" id="p-milk" onclick="cyclePrice('milk')">Moderate</span></div><div class="stat"><span class="label">Frozen</span><span class="price-opt moderate" id="p-frozen" onclick="cyclePrice('frozen')">Moderate</span></div></div>
 <div class="card"><h2>Events Log</h2><div class="log" id="log"></div></div>
 </div>
-<button class="btn" onclick="nextDay()" style="margin:0 20px">Advance Day</button>
-<div class="version">12.16.26 V0.03</div>
-<div class="overlay" id="overlay"><div class="overlay-card"><button class="close-btn" onclick="closeRoster()">Close</button><h2 id="overlay-title"></h2><div class="roster" id="overlay-roster"></div></div></div>
+<div style="padding:0 20px 20px;display:flex;gap:10px;flex-wrap:wrap">
+<button class="btn" onclick="showEmployees('all')">Employees</button>
+<button class="btn btn-blue" onclick="showApplicants()">Job Applicants</button>
+</div>
+<div class="version">12.16.26 V0.04</div>
+<div class="overlay" id="overlay"><div class="overlay-card"><button class="close-btn" onclick="closeOverlay()">Close</button><h2 id="overlay-title"></h2><div id="overlay-content"></div></div></div>
 <script>
-const game={company:{name:"Terry's Family Markets",ticker:"TFM",cash:50000000,stockPrice:50.00,stockPrev:50.00,day:1,stores:300,dc:{name:"Central Distribution",pickers:200,loaders:100,forkliftDrivers:50}},drivers:[],warehouse:[],staff:[],fleet:{tractors:750,trailers:900,forklifts:120,modelYear:2026},pricing:{grocery:"moderate",produce:"moderate",dairy:"moderate",milk:"moderate",frozen:"moderate"},cba:{wageScale:"standard",seniorityBidding:true,grievances:0,safetyRating:100},events:[]}
-const roles={driver:{hourly:28},dispatcher:{hourly:32},supervisor:{hourly:38},manager:{salary:95000},picker:{hourly:19},loader:{hourly:20},forklift:{hourly:24},mechanic:{hourly:30}}
-const firstNames=["Marcus","Rosa","Diego","Elena","James","Sofia","Carlos","Ana","Luis","Maria","Tony","Grace","Victor","Nina","Omar","Lily"]
-const lastNames=["Ruiz","Delgado","Torres","Mendez","Patel","Okafor","Vasquez","Chen","Nguyen","Brooks","Foster","Reyes","Santos","Kim","Garcia","Lopez"]
-function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
-function nm(){return firstNames[rand(0,firstNames.length-1)]+" "+lastNames[rand(0,lastNames.length-1)]}
-function hire(role,count,bucket){for(let i=0;i<count;i++){bucket.push({name:nm(),role:role,pay:roles[role].hourly||roles[role].salary,specialty:["route pro","safety first","speed demon","team player","night owl","steady hand"][rand(0,5)],attitude:["positive","neutral","gruff","eager","burned out"][rand(0,4)],years:rand(0,15)})}}
-hire("driver",750,game.drivers);hire("picker",200,game.warehouse);hire("loader",100,game.warehouse);hire("forklift",50,game.warehouse);hire("dispatcher",12,game.staff);hire("supervisor",18,game.staff);hire("manager",6,game.staff);hire("mechanic",15,game.staff)
-function log(msg){game.events.unshift({day:game.company.day,msg:msg});if(game.events.length>50)game.events.pop();renderLog()}
-function renderLog(){document.getElementById("log").innerHTML=game.events.map(e=>`<div>Day ${e.day}: ${e.msg}</div>`).join("")}
-function render(){document.getElementById("stockPrice").textContent="$"+game.company.stockPrice.toFixed(2);const chg=((game.company.stockPrice-game.company.stockPrev)/game.company.stockPrev*100).toFixed(2);const el=document.getElementById("stockChange");el.textContent=(chg>=0?"+":"")+chg+"%";el.className="change "+(chg>=0?"up":"down");document.getElementById("cash").textContent="$"+game.company.cash.toLocaleString();document.getElementById("day").textContent=game.company.day;document.getElementById("avgAge").textContent=((game.company.day)/365).toFixed(1);["grocery","produce","dairy","milk","frozen"].forEach(k=>{const el=document.getElementById("p-"+k);el.textContent=game.pricing[k].charAt(0).toUpperCase()+game.pricing[k].slice(1);el.className="price-opt "+game.pricing[k]})}
-function cyclePrice(k){const opts=["aggressive","moderate","greedy"];const i=opts.indexOf(game.pricing[k]);game.pricing[k]=opts[(i+1)%3];const labels={aggressive:"Aggressive pricing boosts volume but squeezes margins",moderate:"Balanced pricing holds steady",greedy:"Greedy pricing spikes short-term profit but drives customers away"};log(k.charAt(0).toUpperCase()+k.slice(1)+" pricing set to "+game.pricing[k]+". "+labels[game.pricing[k]]+".");render()}
-function showRoster(type){const map={drivers:game.drivers,pickers:game.warehouse.filter(p=>p.role==="picker"),loaders:game.warehouse.filter(p=>p.role==="loader"),forklift:game.warehouse.filter(p=>p.role==="forklift"),dispatchers:game.staff.filter(p=>p.role==="dispatcher"),supervisors:game.staff.filter(p=>p.role==="supervisor"),managers:game.staff.filter(p=>p.role==="manager"),mechanics:game.staff.filter(p=>p.role==="mechanic")};const list=map[type]||[];document.getElementById("overlay-title").textContent=type.charAt(0).toUpperCase()+type.slice(1)+" ("+list.length+")";document.getElementById("overlay-roster").innerHTML=list.map(p=>`<div><span>${p.name} - ${p.specialty} - ${p.attitude}</span><span class="yrs">${p.years} yrs - $`+p.pay+"</span></div>").join("");document.getElementById("overlay").classList.add("open")}
-function closeRoster(){document.getElementById("overlay").classList.remove("open")}
-function nextDay(){game.company.day++;game.company.stockPrev=game.company.stockPrice;const rev=rand(180000,260000);const costs=rand(140000,190000);game.company.cash+=rev-costs;let stockMove=((rev-costs)/1000000)*rand(0.5,1.5)*(Math.random()>0.3?1:-0.5);["grocery","produce","dairy","milk","frozen"].forEach(k=>{if(game.pricing[k]==="aggressive")stockMove+=0.05;if(game.pricing[k]==="greedy")stockMove-=0.08});game.company.stockPrice+=stockMove;if(game.company.stockPrice<10)game.company.stockPrice=10;log(`Day ${game.company.day-1} closed: revenue $`+rev.toLocaleString()+`, costs $`+costs.toLocaleString()+`. Stock `+(game.company.stockPrice>game.company.stockPrev?"rose":"fell")+".");if(game.company.day%7===0){const g=rand(0,3);game.cba.grievances+=g;if(g>0)log(g+" new grievance(s) filed.");}if(Math.random()<0.05){log("BREAKDOWN: Forklift #"+rand(1,120)+" down, shop queue.");game.company.stockPrice-=0.15;}render()}
-log("Terry's Family Markets founded. 300 stores, 1 DC, fleet new for 2026. You are CEO.");render();
+const game = {
+  company: { name: "Terry's Family Markets", ticker: "TFM", cash: 50000000, stockPrice: 50.00, stockPrev: 50.00, stores: 300, dc: { name: "Central Distribution" } },
+  drivers: [],
+  warehouse: [],
+  staff: [],
+  fleet: { tractors: 750, trailers: 900, forklifts: 120, modelYear: 2026 },
+  pricing: { grocery: "moderate", produce: "moderate", dairy: "moderate", milk: "moderate", frozen: "moderate" },
+  cba: { wageScale: "standard", seniorityBidding: true, grievances: 0, safetyRating: 100 },
+  events: [],
+  applicants: [],
+  lastPnlMonth: null
+};
+const roles = { driver: { hourly: 28 }, dispatcher: { hourly: 32 }, supervisor: { hourly: 38 }, manager: { salary: 95000 }, picker: { hourly: 19 }, loader: { hourly: 20 }, forklift: { hourly: 24 }, mechanic: { hourly: 30 } };
+const firstNames = ["Marcus", "Rosa", "Diego", "Elena", "James", "Sofia", "Carlos", "Ana", "Luis", "Maria", "Tony", "Grace", "Victor", "Nina", "Omar", "Lily"];
+const lastNames = ["Ruiz", "Delgado", "Torres", "Mendez", "Patel", "Okafor", "Vasquez", "Chen", "Nguyen", "Brooks", "Foster", "Reyes", "Santos", "Kim", "Garcia", "Lopez"];
+function rand(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+function nm() { return firstNames[rand(0, firstNames.length - 1)] + " " + lastNames[rand(0, lastNames.length - 1)]; }
+function hire(role, count, bucket) {
+  for (let i = 0; i < count; i++) {
+    bucket.push({
+      id: Math.random().toString(36).substr(2, 9),
+      name: nm(),
+      role: role,
+      pay: roles[role].hourly || roles[role].salary,
+      specialty: ["route pro", "safety first", "speed demon", "team player", "night owl", "steady hand"][rand(0, 5)],
+      attitude: ["positive", "neutral", "gruff", "eager", "burned out"][rand(0, 4)],
+      years: rand(0, 15)
+    });
+  }
+}
+hire("driver", 750, game.drivers);
+hire("picker", 200, game.warehouse);
+hire("loader", 100, game.warehouse);
+hire("forklift", 50, game.warehouse);
+hire("dispatcher", 12, game.staff);
+hire("supervisor", 18, game.staff);
+hire("manager", 6, game.staff);
+hire("mechanic", 15, game.staff);
+function log(msg) {
+  const now = new Date();
+  game.events.unshift({ time: now.toLocaleTimeString(), msg: msg });
+  if (game.events.length > 50) game.events.pop();
+  renderLog();
+}
+function renderLog() {
+  document.getElementById("log").innerHTML = game.events.map(e => `<div>${e.time}: ${e.msg}</div>`).join("");
+}
+function updateClock() {
+  const now = new Date();
+  document.getElementById("clockTime").textContent = now.toLocaleTimeString();
+  document.getElementById("clockDate").textContent = now.toLocaleDateString();
+  document.getElementById("monthLabel").textContent = now.toLocaleString("default", { month: "long", year: "numeric" });
+  // P&L on the 1st of the month
+  if (now.getDate() === 1 && game.lastPnlMonth !== now.getMonth()) {
+    game.lastPnlMonth = now.getMonth();
+    generatePnL();
+  }
+}
+function generatePnL() {
+  const rev = rand(4500000, 6500000);
+  const costs = rand(3800000, 5200000);
+  const profit = rev - costs;
+  game.company.cash += profit;
+  log(`MONTHLY P&L: Revenue $${rev.toLocaleString()}, Costs $${costs.toLocaleString()}, Profit $${profit.toLocaleString()}`);
+  // Stock reaction
+  let move = (profit / 1000000) * 0.5;
+  if (game.cba.grievances > 10) move -= 1;
+  game.company.stockPrev = game.company.stockPrice;
+  game.company.stockPrice += move;
+  if (game.company.stockPrice < 10) game.company.stockPrice = 10;
+  render();
+}
+function render() {
+  document.getElementById("stockPrice").textContent = "$" + game.company.stockPrice.toFixed(2);
+  const chg = ((game.company.stockPrice - game.company.stockPrev) / game.company.stockPrev * 100).toFixed(2);
+  const el = document.getElementById("stockChange");
+  el.textContent = (chg >= 0 ? "+" : "") + chg + "%";
+  el.className = "change " + (chg >= 0 ? "up" : "down");
+  document.getElementById("cash").textContent = "$" + game.company.cash.toLocaleString();
+  const start = new Date(2026, 0, 1);
+  const age = (new Date() - start) / (1000 * 60 * 60 * 24 * 365);
+  document.getElementById("avgAge").textContent = age.toFixed(1);
+  ["grocery", "produce", "dairy", "milk", "frozen"].forEach(k => {
+    const el = document.getElementById("p-" + k);
+    el.textContent = game.pricing[k].charAt(0).toUpperCase() + game.pricing[k].slice(1);
+    el.className = "price-opt " + game.pricing[k];
+  });
+  // Update roster counts
+  document.getElementById("r-drivers").textContent = game.drivers.length;
+  document.getElementById("r-warehouse").textContent = game.warehouse.length;
+  document.getElementById("r-staff").textContent = game.staff.length;
+}
+function cyclePrice(k) {
+  const opts = ["aggressive", "moderate", "greedy"];
+  const i = opts.indexOf(game.pricing[k]);
+  game.pricing[k] = opts[(i + 1) % 3];
+  const labels = { aggressive: "Aggressive pricing boosts volume but squeezes margins", moderate: "Balanced pricing holds steady", greedy: "Greedy pricing spikes short-term profit but drives customers away" };
+  log(k.charAt(0).toUpperCase() + k.slice(1) + " pricing set to " + game.pricing[k] + ". " + labels[game.pricing[k]] + ".");
+  render();
+}
+function getAllEmployees() {
+  return [...game.drivers, ...game.warehouse, ...game.staff];
+}
+function showEmployees(filter) {
+  let list = getAllEmployees();
+  let title = "All Employees (" + list.length + ")";
+  if (filter === "drivers") { list = game.drivers; title = "Drivers (" + list.length + ")"; }
+  if (filter === "warehouse") { list = game.warehouse; title = "Warehouse (" + list.length + ")"; }
+  if (filter === "staff") { list = game.staff; title = "Staff (" + list.length + ")"; }
+  document.getElementById("overlay-title").textContent = title;
+  document.getElementById("overlay-content").innerHTML = `<div class="roster">${list.map(p => `
+    <div class="roster-item">
+      <div class="info">${p.name} <span style="color:#9ca3af">(${p.role})</span><br><small>${p.specialty} - ${p.attitude} - ${p.years} yrs</small></div>
+      <div>
+        <span class="yrs">$${p.pay.toLocaleString()}</span>
+        <button class="btn btn-red" style="padding:4px 10px;font-size:12px;margin:0 0 0 8px" onclick="fireEmployee('${p.id}')">Fire</button>
+      </div>
+    </div>
+  `).join("")}</div>`;
+  document.getElementById("overlay").classList.add("open");
+}
+function fireEmployee(id) {
+  let found = null;
+  let bucket = null;
+  ["drivers", "warehouse", "staff"].forEach(b => {
+    const idx = game[b].findIndex(p => p.id === id);
+    if (idx !== -1) {
+      found = game[b][idx];
+      bucket = b;
+      game[b].splice(idx, 1);
+    }
+  });
+  if (found) {
+    log(`FIRED ${found.name} (${found.role}). Grievance risk increased.`);
+    game.cba.grievances += 1;
+    game.company.stockPrice -= 0.25;
+    // Generate applicants
+    game.applicants = [];
+    for (let i = 0; i < 4; i++) {
+      const role = found.role;
+      game.applicants.push({
+        id: Math.random().toString(36).substr(2, 9),
+        name: nm(),
+        role: role,
+        pay: roles[role].hourly || roles[role].salary,
+        specialty: ["route pro", "safety first", "speed demon", "team player", "night owl", "steady hand"][rand(0, 5)],
+        attitude: ["positive", "neutral", "gruff", "eager", "burned out"][rand(0, 4)],
+        years: rand(0, 12),
+        pitch: ["Reliable and ready to start immediately.", "Looking for stable work with a family company.", "Experienced and safety-focused.", "Eager to prove myself on the team."][rand(0, 3)]
+      });
+    }
+    log("New job applicants posted for the open position.");
+    render();
+    showApplicants();
+  }
+}
+function showApplicants() {
+  if (game.applicants.length === 0) {
+    document.getElementById("overlay-title").textContent = "Job Applicants";
+    document.getElementById("overlay-content").innerHTML = "<p>No open positions. Fire someone to generate applicants, or post ads later.</p>";
+  } else {
+    document.getElementById("overlay-title").textContent = "Job Applicants (" + game.applicants.length + ")";
+    document.getElementById("overlay-content").innerHTML = game.applicants.map(a => `
+      <div class="applicant">
+        <h3>${a.name} - ${a.role}</h3>
+        <p>Specialty: ${a.specialty} | Attitude: ${a.attitude} | Experience: ${a.years} yrs</p>
+        <p>Expected pay: $${a.pay.toLocaleString()}</p>
+        <p style="color:#9ca3af;margin-top:6px">"${a.pitch}"</p>
+        <div class="actions">
+          <button class="btn" style="padding:6px 14px" onclick="hireApplicant('${a.id}')">Hire</button>
+          <button class="btn btn-red" style="padding:6px 14px" onclick="passApplicant('${a.id}')">Pass</button>
+        </div>
+      </div>
+    `).join("");
+  }
+  document.getElementById("overlay").classList.add("open");
+}
+function hireApplicant(id) {
+  const idx = game.applicants.findIndex(a => a.id === id);
+  if (idx === -1) return;
+  const a = game.applicants[idx];
+  game.applicants.splice(idx, 1);
+  const bucket = a.role === "driver" ? "drivers" : (a.role === "picker" || a.role === "loader" || a.role === "forklift" ? "warehouse" : "staff");
+  game[bucket].push({
+    id: Math.random().toString(36).substr(2, 9),
+    name: a.name,
+    role: a.role,
+    pay: a.pay,
+    specialty: a.specialty,
+    attitude: a.attitude,
+    years: a.years
+  });
+  log(`HIRED ${a.name} as ${a.role}. Welcome to the team.`);
+  game.company.stockPrice += 0.1;
+  render();
+  showApplicants();
+}
+function passApplicant(id) {
+  const idx = game.applicants.findIndex(a => a.id === id);
+  if (idx !== -1) {
+    const a = game.applicants[idx];
+    game.applicants.splice(idx, 1);
+    log(`Passed on ${a.name}.`);
+    showApplicants();
+  }
+}
+function closeOverlay() { document.getElementById("overlay").classList.remove("open"); }
+// Real-time sim tick every 10 seconds
+function simTick() {
+  // Minor cash flow based on time of day (stores open ~6am-10pm)
+  const now = new Date();
+  const hour = now.getHours();
+  if (hour >= 6 && hour <= 22) {
+    const tickRev = rand(800, 2500);
+    const tickCost = rand(500, 1800);
+    game.company.cash += tickRev - tickCost;
+    // Occasional events
+    if (Math.random() < 0.02) {
+      log("Delivery completed on schedule. Stock steady.");
+    }
+    if (Math.random() < 0.01) {
+      log("Minor equipment issue at DC. Shop handling it.");
+      game.company.stockPrice -= 0.05;
+    }
+  }
+  render();
+}
+log("Terry's Family Markets operating in real time. You are CEO. Clock matches real life.");
+updateClock();
+render();
+setInterval(updateClock, 1000);
+setInterval(simTick, 10000);
 </script>
 </body>
 </html>
