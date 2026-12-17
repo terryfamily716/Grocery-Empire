@@ -1,1 +1,80 @@
-PLACEHOLDER_WILL_BE_REPLACED
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life of a CEO - Terry's Family Markets</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#0a0e17;color:#e0e0e0}
+.header{background:#111827;border-bottom:3px solid #22c55e;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.header h1{color:#22c55e;font-size:22px}
+.ticker{background:#1a1f2e;border:2px solid #facc15;border-radius:8px;padding:8px 16px;text-align:center}
+.ticker .label{font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:1px}
+.ticker .price{font-size:28px;font-weight:900;color:#facc15}
+.ticker .change{font-size:14px;font-weight:700}
+.up{color:#4ade80}.down{color:#ef4444}
+.clock{background:#1a1f2e;border:2px solid #60a5fa;border-radius:8px;padding:8px 16px;text-align:center;min-width:180px}
+.clock .time{font-size:24px;font-weight:900;color:#60a5fa}
+.clock .date{font-size:12px;color:#9ca3af}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;padding:20px}
+.card{background:#1a1f2e;border-radius:10px;padding:16px;border:1px solid #334155}
+.card h2{font-size:16px;color:#60a5fa;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px}
+.stat{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #334155;font-size:14px}
+.stat:last-child{border-bottom:none}
+.stat .label{color:#9ca3af}
+.stat .val{font-weight:700;color:#fff}
+.btn{background:#22c55e;color:#000;border:none;border-radius:6px;padding:10px 20px;font-size:15px;font-weight:700;cursor:pointer;margin-top:10px}
+.btn:hover{background:#4ade80}
+.btn-red{background:#ef4444;color:#fff}
+.btn-red:hover{background:#f87171}
+.btn-blue{background:#3b82f6;color:#fff}
+.btn-blue:hover{background:#60a5fa}
+.btn-yellow{background:#facc15;color:#000}
+.btn-yellow:hover{background:#fde047}
+.version{position:fixed;bottom:10px;right:10px;color:#facc15;font-size:11px;background:#0a0e17;padding:4px 8px;border-radius:4px}
+.log{max-height:350px;overflow-y:auto;font-size:14px;color:#9ca3af}
+.log div{padding:5px 0;border-bottom:1px solid #1a1f2e}
+.roster{max-height:400px;overflow-y:auto;font-size:13px}
+.roster-item{padding:8px 0;border-bottom:1px solid #334155;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.roster-item .info{flex:1}
+.roster-item .yrs{color:#facc15;font-weight:700}
+.price-opt{cursor:pointer;padding:2px 8px;border-radius:4px;border:1px solid #334155}
+.price-opt:hover{border-color:#60a5fa}
+.price-opt.aggressive{color:#ef4444;border-color:#ef4444}
+.price-opt.moderate{color:#facc15;border-color:#facc15}
+.price-opt.greedy{color:#f97316;border-color:#f97316}
+.roster-btn{cursor:pointer;color:#60a5fa;text-decoration:underline}
+.overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.85);z-index:100;overflow-y:auto;padding:20px}
+.overlay.open{display:block}
+.overlay-card{background:#1a1f2e;border-radius:10px;padding:20px;max-width:800px;margin:0 auto}
+.overlay-card h2{color:#60a5fa;margin-bottom:12px}
+.close-btn{background:#ef4444;color:#fff;border:none;border-radius:6px;padding:8px 16px;cursor:pointer;margin-bottom:12px}
+.applicant{background:#111827;border:1px solid #334155;border-radius:8px;padding:12px;margin-bottom:10px}
+.applicant h3{color:#facc15;margin-bottom:6px}
+.actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.store-item{padding:10px;border-bottom:1px solid #334155;cursor:pointer}
+.store-item:hover{background:#111827}
+.store-item.profit{border-left:4px solid #4ade80}
+.store-item.loss{border-left:4px solid #ef4444}
+.union-badge{background:#ef4444;color:#fff;font-size:10px;padding:2px 6px;border-radius:4px;margin-left:6px}
+.disc-points{color:#f97316;font-weight:700}
+.wage-offer{background:#111827;padding:8px;border-radius:6px;margin-top:8px;border:1px solid #334155}
+.activity{font-size:12px;color:#60a5fa}
+.fleet-item{padding:8px;border-bottom:1px solid #334155;display:flex;justify-content:space-between;align-items:center}
+</style>
+</head>
+<body>
+<div class="header">
+<h1>LIFE OF A CEO</h1>
+<div class="clock"><div class="time" id="clockTime">--:--:--</div><div class="date" id="clockDate">--</div></div>
+<div class="ticker"><div class="label">TFM - Terry's Family Markets</div><div class="price" id="stockPrice">$50.00</div><div class="change up" id="stockChange">+0.00%</div></div>
+</div>
+<!-- FULL FILE CONTINUES - THIS IS A TEST OF LENGTH -->
+<div class="version">12.17.26 V0.08</div>
+<script>
+// Truncated for this attempt - full file will be in next if this works
+alert('Test');
+</script>
+</body>
+</html>
