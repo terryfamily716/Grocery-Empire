@@ -60,6 +60,8 @@ body{font-family:Arial,sans-serif;background:#0a0e17;color:#e0e0e0}
 .union-badge{background:#ef4444;color:#fff;font-size:10px;padding:2px 6px;border-radius:4px;margin-left:6px}
 .disc-points{color:#f97316;font-weight:700}
 .wage-offer{background:#111827;padding:8px;border-radius:6px;margin-top:8px;border:1px solid #334155}
+.activity{font-size:12px;color:#60a5fa}
+.fleet-item{padding:8px;border-bottom:1px solid #334155;display:flex;justify-content:space-between;align-items:center}
 </style>
 </head>
 <body>
@@ -79,15 +81,18 @@ body{font-family:Arial,sans-serif;background:#0a0e17;color:#e0e0e0}
 <button class="btn" onclick="showEmployees('all')">Employees</button>
 <button class="btn btn-blue" onclick="showApplicants()">Job Applicants</button>
 <button class="btn btn-yellow" onclick="showStores()">Stores & Sales</button>
+<button class="btn" style="background:#a855f7;color:#fff" onclick="showFleet()">Fleet Management</button>
+<button class="btn" style="background:#06b6d4;color:#fff" onclick="showDailyOps()">Daily Operations</button>
 </div>
-<div class="version">12.16.26 V0.05</div>
+<div class="version">12.16.26 V0.06</div>
 <div class="overlay" id="overlay"><div class="overlay-card"><button class="close-btn" onclick="closeOverlay()">Close</button><h2 id="overlay-title"></h2><div id="overlay-content"></div></div></div>
 <script>
-const SAVE_KEY = "groceryEmpireV05";
+const SAVE_KEY = "groceryEmpireV06";
 const roles = { driver: { base: 24, expMult: 0.8 }, mechanic: { base: 26, expMult: 0.9 }, dispatcher: { base: 28, expMult: 0.7 }, supervisor: { base: 32, expMult: 0.75 }, manager: { base: 75000, expMult: 2500 }, picker: { base: 16, expMult: 0.5 }, loader: { base: 17, expMult: 0.55 }, forklift: { base: 20, expMult: 0.65 } };
 const firstNames = ["Marcus", "Rosa", "Diego", "Elena", "James", "Sofia", "Carlos", "Ana", "Luis", "Maria", "Tony", "Grace", "Victor", "Nina", "Omar", "Lily", "Andre", "Camila", "Derek", "Faith"];
 const lastNames = ["Ruiz", "Delgado", "Torres", "Mendez", "Patel", "Okafor", "Vasquez", "Chen", "Nguyen", "Brooks", "Foster", "Reyes", "Santos", "Kim", "Garcia", "Lopez", "Hernandez", "Martinez", "Johnson", "Williams"];
 const cities = ["Los Angeles", "Anaheim", "Irvine", "Riverside", "San Diego", "Long Beach", "Santa Ana", "Huntington Beach", "Garden Grove", "Oceanside", "Ontario", "Pomona", "Corona", "Temecula", "Escondido", "Carlsbad", "Fullerton", "Orange", "Pasadena", "Glendale", "Burbank", "Torrance", "Downey", "West Covina", "El Monte", "Inglewood", "Costa Mesa", "Mission Viejo", "Lakewood", "Whittier"];
+const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 function rand(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
 function nm() { return firstNames[rand(0, firstNames.length - 1)] + " " + lastNames[rand(0, lastNames.length - 1)]; }
 function calcPay(role, years) {
@@ -97,6 +102,12 @@ function calcPay(role, years) {
   return Math.round((r.base + years * r.expMult) * 100) / 100;
 }
 function isUnion(role) { return role === "driver" || role === "mechanic"; }
+function getOffDays() {
+  const d1 = rand(0, 6);
+  let d2 = rand(0, 6);
+  while (d2 === d1) d2 = rand(0, 6);
+  return [d1, d2].sort();
+}
 function createEmployee(role, location) {
   const years = rand(0, 18);
   return {
@@ -109,7 +120,12 @@ function createEmployee(role, location) {
     years: years,
     location: location || "DC / Central",
     union: isUnion(role),
-    discipline: { writeups: 0, suspensions: 0, points: 0, lastAction: null }
+    discipline: { writeups: 0, suspensions: 0, points: 0, lastAction: null },
+    offDays: getOffDays(),
+    dailyStats: { deliveries: 0, picks: 0, loads: 0, interactions: 0 },
+    totalDeliveries: 0,
+    totalPicks: 0,
+    lastActivity: ""
   };
 }
 function generateInitialGame() {
@@ -120,13 +136,14 @@ function generateInitialGame() {
     staff: [],
     mechanics: [],
     stores: [],
-    fleet: { tractors: 750, trailers: 900, forklifts: 120, modelYear: 2026 },
+    fleet: { tractors: [], trailers: [], forklifts: 120 },
     pricing: { grocery: "moderate", produce: "moderate", dairy: "moderate", milk: "moderate", frozen: "moderate" },
     cba: { grievances: 0, safetyRating: 100 },
     events: [],
     applicants: [],
     lastPnlMonth: null,
-    lastSave: Date.now()
+    lastSave: Date.now(),
+    dailyOps: []
   };
   for (let i = 0; i < 750; i++) g.drivers.push(createEmployee("driver", "Distribution / Routes"));
   for (let i = 0; i < 200; i++) g.warehouse.push(createEmployee("picker", "DC Warehouse"));
@@ -136,6 +153,25 @@ function generateInitialGame() {
   for (let i = 0; i < 12; i++) g.staff.push(createEmployee("dispatcher", "Dispatch Center"));
   for (let i = 0; i < 18; i++) g.staff.push(createEmployee("supervisor", "Operations"));
   for (let i = 0; i < 6; i++) g.staff.push(createEmployee("manager", "Corporate / Regional"));
+  // Fleet: mix of owned and leased
+  for (let i = 0; i < 750; i++) {
+    g.fleet.tractors.push({
+      id: "tractor-" + i,
+      type: Math.random() > 0.3 ? "owned" : "leased",
+      year: 2024 + rand(0, 2),
+      status: "active",
+      cost: Math.random() > 0.3 ? 125000 : 0
+    });
+  }
+  for (let i = 0; i < 900; i++) {
+    g.fleet.trailers.push({
+      id: "trailer-" + i,
+      type: Math.random() > 0.25 ? "owned" : "leased",
+      year: 2023 + rand(0, 3),
+      status: "active",
+      cost: Math.random() > 0.25 ? 45000 : 0
+    });
+  }
   // Generate 300 stores
   for (let i = 0; i < 300; i++) {
     const city = cities[rand(0, cities.length - 1)];
@@ -168,12 +204,15 @@ function loadGame() {
     const saved = localStorage.getItem(SAVE_KEY);
     if (saved) {
       game = JSON.parse(saved);
+      // Ensure new fields exist
+      if (!game.fleet.tractors) game.fleet.tractors = [];
+      if (!game.dailyOps) game.dailyOps = [];
       log("Game loaded from save. Progress restored.");
       return;
     }
   } catch (e) {}
   game = generateInitialGame();
-  log("New game started. Terry's Family Markets operating in real time. You are CEO.");
+  log("New game started. Terry's Family Markets operating in real time. You are CEO. Open 7 days, 5-on/2-off schedules.");
   saveGame();
 }
 function saveGame() {
@@ -185,7 +224,7 @@ function saveGame() {
 function log(msg) {
   const now = new Date();
   game.events.unshift({ time: now.toLocaleTimeString(), msg: msg });
-  if (game.events.length > 60) game.events.pop();
+  if (game.events.length > 80) game.events.pop();
   renderLog();
   saveGame();
 }
@@ -229,6 +268,8 @@ function render() {
   const start = new Date(2026, 0, 1);
   const age = (new Date() - start) / (1000 * 60 * 60 * 24 * 365);
   document.getElementById("avgAge").textContent = age.toFixed(1);
+  document.getElementById("tractors").textContent = game.fleet.tractors.length;
+  document.getElementById("trailers").textContent = game.fleet.trailers.length;
   ["grocery", "produce", "dairy", "milk", "frozen"].forEach(k => {
     const pel = document.getElementById("p-" + k);
     if (pel) {
@@ -247,7 +288,6 @@ function cyclePrice(k) {
   game.pricing[k] = opts[(i + 1) % 3];
   const labels = { aggressive: "Aggressive pricing boosts volume but squeezes margins", moderate: "Balanced pricing holds steady", greedy: "Greedy pricing spikes short-term profit but drives customers away" };
   log(k.charAt(0).toUpperCase() + k.slice(1) + " pricing set to " + game.pricing[k] + ". " + labels[game.pricing[k]] + ".");
-  // Affect store sales slightly
   game.stores.forEach(s => {
     if (game.pricing[k] === "aggressive") s.monthlySales = Math.round(s.monthlySales * 1.02);
     if (game.pricing[k] === "greedy") s.monthlySales = Math.round(s.monthlySales * 0.97);
@@ -260,6 +300,10 @@ function cyclePrice(k) {
 function getAllEmployees() {
   return [...game.drivers, ...game.warehouse, ...game.mechanics, ...game.staff];
 }
+function isWorkingToday(emp) {
+  const today = new Date().getDay();
+  return !emp.offDays.includes(today);
+}
 function showEmployees(filter) {
   let list = getAllEmployees();
   let title = "All Employees (" + list.length + ")";
@@ -268,21 +312,24 @@ function showEmployees(filter) {
   if (filter === "mechanics") { list = game.mechanics; title = "Mechanics - Union (" + list.length + ")"; }
   if (filter === "staff") { list = game.staff; title = "Staff - Non-Union (" + list.length + ")"; }
   document.getElementById("overlay-title").textContent = title;
-  document.getElementById("overlay-content").innerHTML = `<div class="roster">${list.slice(0, 200).map(p => `
+  document.getElementById("overlay-content").innerHTML = `<div class="roster">${list.slice(0, 150).map(p => {
+    const off = p.offDays.map(d => dayNames[d]).join(", ");
+    const working = isWorkingToday(p) ? "Working" : "Off";
+    return `
     <div class="roster-item">
       <div class="info">
         ${p.name} <span style="color:#9ca3af">(${p.role})</span>${p.union ? '<span class="union-badge">UNION</span>' : ''}<br>
-        <small>${p.specialty} - ${p.attitude} - ${p.years} yrs - ${p.location}</small><br>
-        <span class="disc-points">Disc: ${p.discipline.points} pts (${p.discipline.writeups} write-ups)</span>
+        <small>${p.specialty} - ${p.years} yrs - ${p.location}</small><br>
+        <span class="activity">${working} today | Off: ${off} | Today: ${p.dailyStats.deliveries || p.dailyStats.picks || p.dailyStats.loads || 0} | Total deliv/picks: ${p.totalDeliveries || p.totalPicks || 0}</span><br>
+        <span class="disc-points">Disc: ${p.discipline.points} pts</span>
       </div>
       <div>
         <span class="yrs">$${p.pay.toLocaleString()}</span><br>
         <button class="btn btn-yellow" style="padding:3px 8px;font-size:11px;margin:2px" onclick="discipline('${p.id}','writeup')">Write-up</button>
-        <button class="btn btn-yellow" style="padding:3px 8px;font-size:11px;margin:2px" onclick="discipline('${p.id}','suspend')">Suspend</button>
         <button class="btn btn-red" style="padding:3px 8px;font-size:11px;margin:2px" onclick="fireEmployee('${p.id}')">Fire</button>
       </div>
-    </div>
-  `).join("")}${list.length > 200 ? '<p style="padding:10px;color:#9ca3af">Showing first 200. Use filters for more.</p>' : ''}</div>`;
+    </div>`;
+  }).join("")}${list.length > 150 ? '<p style="padding:10px;color:#9ca3af">Showing first 150. Use filters.</p>' : ''}</div>`;
   document.getElementById("overlay").classList.add("open");
 }
 function discipline(id, type) {
@@ -297,26 +344,16 @@ function discipline(id, type) {
     emp.discipline.points += 1;
     emp.discipline.lastAction = "Write-up";
     log(`Write-up issued to ${emp.name} (${emp.role}). Points: ${emp.discipline.points}`);
-  } else if (type === "suspend") {
-    emp.discipline.suspensions += 1;
-    emp.discipline.points += 3;
-    emp.discipline.lastAction = "Suspension";
-    log(`Suspension issued to ${emp.name} (${emp.role}). Points: ${emp.discipline.points}`);
-  }
-  if (emp.discipline.points >= 5 && emp.union) {
-    log(`High discipline points on union employee ${emp.name}. Grievance risk elevated.`);
   }
   saveGame();
   showEmployees(emp.role === "driver" ? "drivers" : emp.role === "mechanic" ? "mechanics" : emp.role === "picker" || emp.role === "loader" || emp.role === "forklift" ? "warehouse" : "staff");
 }
 function fireEmployee(id) {
   let found = null;
-  let bucket = null;
   ["drivers", "warehouse", "mechanics", "staff"].forEach(b => {
     const idx = game[b].findIndex(p => p.id === id);
     if (idx !== -1) {
       found = game[b][idx];
-      bucket = b;
       game[b].splice(idx, 1);
     }
   });
@@ -330,7 +367,6 @@ function fireEmployee(id) {
     } else {
       game.company.stockPrice -= 0.1;
     }
-    // Generate experience-based applicants
     game.applicants = [];
     for (let i = 0; i < 4; i++) {
       const years = rand(0, 14);
@@ -342,9 +378,9 @@ function fireEmployee(id) {
         role: role,
         years: years,
         pay: offer,
-        specialty: ["route pro", "safety first", "speed demon", "team player", "night owl", "steady hand"][rand(0, 5)],
-        attitude: ["positive", "neutral", "gruff", "eager", "burned out"][rand(0, 4)],
-        pitch: ["Reliable and ready to start immediately.", "Looking for stable work with a family company.", "Experienced and safety-focused.", "Eager to prove myself on the team."][rand(0, 3)],
+        specialty: ["route pro", "safety first", "speed demon", "team player"][rand(0, 3)],
+        attitude: ["positive", "neutral", "eager"][rand(0, 2)],
+        pitch: "Ready to work and contribute.",
         location: found.location || "Open",
         union: isUnion(role)
       });
@@ -360,17 +396,14 @@ function showApplicants() {
     document.getElementById("overlay-title").textContent = "Job Applicants";
     document.getElementById("overlay-content").innerHTML = "<p>No open positions right now. Fire someone to generate applicants.</p>";
   } else {
-    document.getElementById("overlay-title").textContent = "Job Applicants (" + game.applicants.length + ") - Wage based on experience";
+    document.getElementById("overlay-title").textContent = "Job Applicants (" + game.applicants.length + ") - Experience-based wages";
     document.getElementById("overlay-content").innerHTML = game.applicants.map(a => `
       <div class="applicant">
         <h3>${a.name} - ${a.role}${a.union ? ' <span class="union-badge">UNION</span>' : ''}</h3>
-        <p>Specialty: ${a.specialty} | Attitude: ${a.attitude} | Experience: ${a.years} yrs</p>
-        <p>Location preference: ${a.location}</p>
+        <p>Experience: ${a.years} yrs | ${a.specialty} | ${a.attitude}</p>
         <div class="wage-offer">
-          <strong>Experience-Based Wage Offer:</strong> $${a.pay.toLocaleString()}${a.role === "manager" ? " / year" : " / hour"}<br>
-          <small>Calculated from ${a.years} years experience (base + experience multiplier)</small>
+          <strong>Experience-Based Wage Offer:</strong> $${a.pay.toLocaleString()}${a.role === "manager" ? " / year" : " / hour"}
         </div>
-        <p style="color:#9ca3af;margin-top:6px">"${a.pitch}"</p>
         <div class="actions">
           <button class="btn" style="padding:6px 14px" onclick="hireApplicant('${a.id}')">Hire at Offer</button>
           <button class="btn btn-red" style="padding:6px 14px" onclick="passApplicant('${a.id}')">Pass</button>
@@ -385,21 +418,15 @@ function hireApplicant(id) {
   if (idx === -1) return;
   const a = game.applicants[idx];
   game.applicants.splice(idx, 1);
-  const emp = {
-    id: Math.random().toString(36).substr(2, 9),
-    name: a.name,
-    role: a.role,
-    pay: a.pay,
-    specialty: a.specialty,
-    attitude: a.attitude,
-    years: a.years,
-    location: a.location,
-    union: a.union,
-    discipline: { writeups: 0, suspensions: 0, points: 0, lastAction: null }
-  };
+  const emp = createEmployee(a.role, a.location);
+  emp.name = a.name;
+  emp.years = a.years;
+  emp.pay = a.pay;
+  emp.specialty = a.specialty;
+  emp.attitude = a.attitude;
   const bucket = a.role === "driver" ? "drivers" : a.role === "mechanic" ? "mechanics" : (a.role === "picker" || a.role === "loader" || a.role === "forklift" ? "warehouse" : "staff");
   game[bucket].push(emp);
-  log(`HIRED ${a.name} as ${a.role} at $${a.pay.toLocaleString()} (experience-based).`);
+  log(`HIRED ${a.name} as ${a.role} at $${a.pay.toLocaleString()}.`);
   game.company.stockPrice += 0.08;
   render();
   saveGame();
@@ -408,9 +435,8 @@ function hireApplicant(id) {
 function passApplicant(id) {
   const idx = game.applicants.findIndex(a => a.id === id);
   if (idx !== -1) {
-    const a = game.applicants[idx];
     game.applicants.splice(idx, 1);
-    log(`Passed on ${a.name}.`);
+    log("Passed on applicant.");
     saveGame();
     showApplicants();
   }
@@ -418,68 +444,162 @@ function passApplicant(id) {
 function showStores() {
   const profitable = game.stores.filter(s => s.status === "profitable").length;
   const losing = game.stores.length - profitable;
-  document.getElementById("overlay-title").textContent = `Stores (${game.stores.length}) - ${profitable} Profitable / ${losing} Losing Money`;
-  document.getElementById("overlay-content").innerHTML = `
-    <div style="margin-bottom:12px;display:flex;gap:8px">
-      <button class="btn" style="padding:6px 12px" onclick="filterStores('all')">All</button>
-      <button class="btn" style="padding:6px 12px;background:#4ade80;color:#000" onclick="filterStores('profitable')">Profitable</button>
-      <button class="btn btn-red" style="padding:6px 12px" onclick="filterStores('losing')">Losing</button>
-    </div>
-    <div id="store-list" class="roster">${renderStoreList(game.stores)}</div>
-  `;
-  document.getElementById("overlay").classList.add("open");
-}
-function renderStoreList(list) {
-  return list.map(s => `
+  document.getElementById("overlay-title").textContent = `Stores (${game.stores.length}) - ${profitable} Profitable / ${losing} Losing`;
+  document.getElementById("overlay-content").innerHTML = `<div id="store-list" class="roster">${game.stores.slice(0, 100).map(s => `
     <div class="store-item ${s.status}" onclick="showStoreDetail('${s.id}')">
       <strong>${s.name}</strong> - ${s.city}<br>
-      <small>Sales: $${s.monthlySales.toLocaleString()} | Costs: $${s.monthlyCosts.toLocaleString()} | Profit: $${s.profit.toLocaleString()} | Employees: ${s.employeeCount}</small>
+      <small>Sales: $${s.monthlySales.toLocaleString()} | Profit: $${s.profit.toLocaleString()} | Emps: ${s.employeeCount}</small>
     </div>
-  `).join("");
-}
-function filterStores(type) {
-  let list = game.stores;
-  if (type === "profitable") list = game.stores.filter(s => s.status === "profitable");
-  if (type === "losing") list = game.stores.filter(s => s.status === "losing");
-  document.getElementById("store-list").innerHTML = renderStoreList(list);
+  `).join("")}<p style="color:#9ca3af;padding:10px">Showing first 100 stores.</p></div>`;
+  document.getElementById("overlay").classList.add("open");
 }
 function showStoreDetail(id) {
   const s = game.stores.find(st => st.id === id);
   if (!s) return;
-  document.getElementById("overlay-title").textContent = s.name + " - " + s.city;
+  document.getElementById("overlay-title").textContent = s.name;
   document.getElementById("overlay-content").innerHTML = `
-    <p><strong>Status:</strong> <span style="color:${s.status === 'profitable' ? '#4ade80' : '#ef4444'}">${s.status.toUpperCase()}</span></p>
-    <p>Monthly Sales: $${s.monthlySales.toLocaleString()}</p>
-    <p>Monthly Costs: $${s.monthlyCosts.toLocaleString()}</p>
-    <p>Profit / Loss: $${s.profit.toLocaleString()}</p>
-    <p>Total Employees at Store: ${s.employeeCount}</p>
-    <h3 style="margin-top:16px;color:#60a5fa">Named Store Employees (sample)</h3>
-    <div class="roster">${s.namedEmployees.map(e => `
-      <div class="roster-item">
-        <div class="info">${e.name} (${e.role}) - ${e.years} yrs - ${e.location}<br><span class="disc-points">Disc pts: ${e.discipline.points}</span></div>
-        <span class="yrs">$${e.pay.toLocaleString()}</span>
+    <p>Status: <span style="color:${s.status === 'profitable' ? '#4ade80' : '#ef4444'}">${s.status.toUpperCase()}</span></p>
+    <p>Monthly Sales: $${s.monthlySales.toLocaleString()} | Profit: $${s.profit.toLocaleString()}</p>
+    <p>Employees: ${s.employeeCount}</p>
+    <button class="btn" onclick="showStores()">Back</button>
+  `;
+}
+function showFleet() {
+  const ownedT = game.fleet.tractors.filter(t => t.type === "owned").length;
+  const leasedT = game.fleet.tractors.length - ownedT;
+  const ownedTr = game.fleet.trailers.filter(t => t.type === "owned").length;
+  const leasedTr = game.fleet.trailers.length - ownedTr;
+  document.getElementById("overlay-title").textContent = "Fleet Management";
+  document.getElementById("overlay-content").innerHTML = `
+    <p>Tractors: ${game.fleet.tractors.length} (${ownedT} owned / ${leasedT} leased)</p>
+    <p>Trailers: ${game.fleet.trailers.length} (${ownedTr} owned / ${leasedTr} leased)</p>
+    <div class="actions" style="margin:12px 0">
+      <button class="btn" onclick="buyEquipment('tractor','owned')">Buy Tractor ($125k)</button>
+      <button class="btn btn-blue" onclick="buyEquipment('tractor','leased')">Lease Tractor</button>
+      <button class="btn" onclick="buyEquipment('trailer','owned')">Buy Trailer ($45k)</button>
+      <button class="btn btn-blue" onclick="buyEquipment('trailer','leased')">Lease Trailer</button>
+    </div>
+    <h3 style="color:#60a5fa;margin-top:16px">Recent Tractors (sample)</h3>
+    <div class="roster">${game.fleet.tractors.slice(0, 20).map(t => `
+      <div class="fleet-item">
+        ${t.id} | ${t.type.toUpperCase()} | ${t.year} | ${t.status}
+        <button class="btn btn-red" style="padding:4px 10px;font-size:12px" onclick="sellEquipment('${t.id}','tractor')">Sell/Return</button>
       </div>
     `).join("")}</div>
-    <p style="margin-top:10px;color:#9ca3af;font-size:12px">Remaining employees are floor staff (cashiers, stockers, etc.) assigned to this location.</p>
-    <button class="btn" onclick="showStores()" style="margin-top:12px">Back to Stores</button>
   `;
+  document.getElementById("overlay").classList.add("open");
+}
+function buyEquipment(kind, type) {
+  const cost = kind === "tractor" ? (type === "owned" ? 125000 : 1800) : (type === "owned" ? 45000 : 650);
+  if (game.company.cash < cost) {
+    log("Not enough cash for purchase/lease.");
+    return;
+  }
+  game.company.cash -= cost;
+  const item = {
+    id: kind + "-" + Date.now(),
+    type: type,
+    year: 2026,
+    status: "active",
+    cost: type === "owned" ? cost : 0
+  };
+  if (kind === "tractor") game.fleet.tractors.push(item);
+  else game.fleet.trailers.push(item);
+  log(`${type === "owned" ? "Purchased" : "Leased"} new ${kind} for $${cost.toLocaleString()}.`);
+  render();
+  saveGame();
+  showFleet();
+}
+function sellEquipment(id, kind) {
+  const arr = kind === "tractor" ? game.fleet.tractors : game.fleet.trailers;
+  const idx = arr.findIndex(x => x.id === id);
+  if (idx === -1) return;
+  const item = arr[idx];
+  const refund = item.type === "owned" ? Math.round(item.cost * 0.6) : 0;
+  game.company.cash += refund;
+  arr.splice(idx, 1);
+  log(`${item.type === "owned" ? "Sold" : "Returned lease on"} ${kind}. Cash +$${refund.toLocaleString()}.`);
+  render();
+  saveGame();
+  showFleet();
+}
+function showDailyOps() {
+  const today = dayNames[new Date().getDay()];
+  const workingDrivers = game.drivers.filter(isWorkingToday).length;
+  const workingWh = game.warehouse.filter(isWorkingToday).length;
+  document.getElementById("overlay-title").textContent = "Daily Operations - " + today;
+  document.getElementById("overlay-content").innerHTML = `
+    <p>Working today: ${workingDrivers} drivers, ${workingWh} warehouse</p>
+    <p>Open 7 days/week. All employees on 5-on / 2-off schedules.</p>
+    <h3 style="color:#60a5fa;margin:12px 0">Recent Activity Samples</h3>
+    <div class="log">${(game.dailyOps || []).slice(0, 30).map(o => `<div>${o}</div>`).join("") || "<div>Activities generating in real time...</div>"}</div>
+  `;
+  document.getElementById("overlay").classList.add("open");
 }
 function closeOverlay() { document.getElementById("overlay").classList.remove("open"); }
 function simTick() {
   const now = new Date();
   const hour = now.getHours();
-  if (hour >= 6 && hour <= 22) {
+  const today = now.getDay();
+  if (hour >= 5 && hour <= 23) {
+    // Reset daily stats at start of day roughly
+    if (hour === 5 && now.getMinutes() < 10 && Math.random() < 0.3) {
+      getAllEmployees().forEach(e => { e.dailyStats = { deliveries: 0, picks: 0, loads: 0, interactions: 0 }; });
+    }
+    // Simulate activities for working employees (sample to avoid lag)
+    const workingDrivers = game.drivers.filter(d => isWorkingToday(d));
+    if (workingDrivers.length && Math.random() < 0.4) {
+      const d = workingDrivers[rand(0, workingDrivers.length - 1)];
+      const loads = rand(1, 3);
+      d.dailyStats.deliveries += loads;
+      d.totalDeliveries += loads;
+      d.lastActivity = `Completed ${loads} load(s)`;
+      if (Math.random() < 0.15) {
+        const msg = `Driver ${d.name} completed ${loads} delivery load(s) to stores.`;
+        game.dailyOps.unshift(msg);
+        if (game.dailyOps.length > 100) game.dailyOps.pop();
+        if (Math.random() < 0.3) log(msg);
+      }
+    }
+    const workingPickers = game.warehouse.filter(w => w.role === "picker" && isWorkingToday(w));
+    if (workingPickers.length && Math.random() < 0.3) {
+      const p = workingPickers[rand(0, workingPickers.length - 1)];
+      const picks = rand(80, 220);
+      p.dailyStats.picks += picks;
+      p.totalPicks += picks;
+      if (Math.random() < 0.1) {
+        const msg = `Picker ${p.name} picked ${picks} cases.`;
+        game.dailyOps.unshift(msg);
+        if (Math.random() < 0.2) log(msg);
+      }
+    }
+    // Supervisors / managers interactions
+    const supers = game.staff.filter(s => (s.role === "supervisor" || s.role === "manager") && isWorkingToday(s));
+    if (supers.length && Math.random() < 0.15) {
+      const s = supers[rand(0, supers.length - 1)];
+      s.dailyStats.interactions += 1;
+      const scenarios = [
+        `Supervisor ${s.name} coached a driver on route efficiency.`,
+        `Manager ${s.name} reviewed daily load plan with dispatch.`,
+        `Supervisor ${s.name} checked in with warehouse team on picks.`,
+        `Manager ${s.name} addressed a minor employee concern.`
+      ];
+      const msg = scenarios[rand(0, scenarios.length - 1)];
+      game.dailyOps.unshift(msg);
+      if (Math.random() < 0.25) log(msg);
+    }
+    // Dispatch
+    if (Math.random() < 0.1) {
+      const disp = game.staff.find(s => s.role === "dispatcher" && isWorkingToday(s));
+      if (disp) {
+        const msg = `Dispatcher ${disp.name} assigned loads to ${rand(8, 25)} drivers for today's routes.`;
+        game.dailyOps.unshift(msg);
+        if (Math.random() < 0.2) log(msg);
+      }
+    }
     const tickRev = rand(1200, 3800);
     const tickCost = rand(800, 2800);
     game.company.cash += tickRev - tickCost;
-    if (Math.random() < 0.015) {
-      log("Delivery completed on schedule.");
-    }
-    if (Math.random() < 0.008) {
-      log("Minor equipment issue at DC. Shop handling it.");
-      game.company.stockPrice -= 0.03;
-    }
-    // Occasional store variance
     if (Math.random() < 0.05) {
       const st = game.stores[rand(0, game.stores.length - 1)];
       st.monthlySales = Math.round(st.monthlySales * (0.97 + Math.random() * 0.06));
@@ -488,14 +608,14 @@ function simTick() {
     }
   }
   render();
-  if (Math.random() < 0.3) saveGame(); // periodic save
+  if (Math.random() < 0.2) saveGame();
 }
 loadGame();
 updateClock();
 render();
 setInterval(updateClock, 1000);
-setInterval(simTick, 10000);
-setInterval(saveGame, 30000); // auto-save every 30s
+setInterval(simTick, 8000);
+setInterval(saveGame, 30000);
 </script>
 </body>
 </html>
