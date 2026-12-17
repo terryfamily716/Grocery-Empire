@@ -62,6 +62,17 @@ body{font-family:Arial,sans-serif;background:#0a0e17;color:#e0e0e0}
 .wage-offer{background:#111827;padding:8px;border-radius:6px;margin-top:8px;border:1px solid #334155}
 .activity{font-size:12px;color:#60a5fa}
 .fleet-item{padding:8px;border-bottom:1px solid #334155;display:flex;justify-content:space-between;align-items:center}
+.bench{background:#1a1f2e;border:2px solid #22c55e;border-radius:10px;padding:16px;margin:0 20px 20px}
+.bench h2{font-size:16px;color:#22c55e;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px}
+.bench-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #334155;font-size:14px}
+.bench-row:last-child{border-bottom:none}
+.bench-row .label{color:#9ca3af}
+.bench-row .val{font-weight:700;color:#fff}
+.shift-bar{display:flex;height:24px;border-radius:6px;overflow:hidden;margin:8px 0;background:#334155}
+.shift-seg{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#000}
+.shift-morning{background:#facc15}
+.shift-afternoon{background:#60a5fa}
+.shift-night{background:#a855f7}
 </style>
 </head>
 <body>
@@ -70,11 +81,581 @@ body{font-family:Arial,sans-serif;background:#0a0e17;color:#e0e0e0}
 <div class="clock"><div class="time" id="clockTime">--:--:--</div><div class="date" id="clockDate">--</div></div>
 <div class="ticker"><div class="label">TFM - Terry's Family Markets</div><div class="price" id="stockPrice">$50.00</div><div class="change up" id="stockChange">+0.00%</div></div>
 </div>
-<!-- FULL FILE CONTINUES - THIS IS A TEST OF LENGTH -->
-<div class="version">12.17.26 V0.08</div>
+<div class="bench">
+<h2>Daily Benchmark</h2>
+<div class="bench-row"><span class="label">Shift Coverage</span><span class="val" id="shiftCoverage">--</span></div>
+<div class="shift-bar" id="shiftBar"></div>
+<div class="bench-row"><span class="label">Morning (5am-1pm)</span><span class="val" id="morningCount">0</span></div>
+<div class="bench-row"><span class="label">Afternoon (1pm-9pm)</span><span class="val" id="afternoonCount">0</span></div>
+<div class="bench-row"><span class="label">Night (9pm-5am)</span><span class="val" id="nightCount">0</span></div>
+<div class="bench-row"><span class="label">Consecutive Off Days</span><span class="val" id="consecOff">--</span></div>
+<div class="bench-row"><span class="label">Benchmark Met</span><span class="val" id="benchMet">--</span></div>
+</div>
+<div class="dash">
+<div class="card"><h2>Company</h2><div class="stat"><span class="label">Cash</span><span class="val" id="cash">$50,000,000</span></div><div class="stat"><span class="label">Stores</span><span class="val" id="stores">300</span></div><div class="stat"><span class="label">Month</span><span class="val" id="monthLabel">--</span></div><div class="stat"><span class="label">Grievances</span><span class="val" id="grievances">0</span></div></div>
+<div class="card"><h2>Fleet</h2><div class="stat"><span class="label">Tractors</span><span class="val" id="tractors">750</span></div><div class="stat"><span class="label">Trailers</span><span class="val" id="trailers">900</span></div><div class="stat"><span class="label">Forklifts</span><span class="val" id="forklifts">120</span></div><div class="stat"><span class="label">Avg Age (yrs)</span><span class="val" id="avgAge">0.0</span></div></div>
+<div class="card"><h2>Roster</h2><div class="stat"><span class="label">Drivers (Union)</span><span class="roster-btn" id="r-drivers" onclick="showEmployees('drivers')">750</span></div><div class="stat"><span class="label">Warehouse</span><span class="roster-btn" id="r-warehouse" onclick="showEmployees('warehouse')">350</span></div><div class="stat"><span class="label">Mechanics (Union)</span><span class="roster-btn" id="r-mechanics" onclick="showEmployees('mechanics')">15</span></div><div class="stat"><span class="label">Staff (Non-Union)</span><span class="roster-btn" id="r-staff" onclick="showEmployees('staff')">36</span></div><div class="stat"><span class="label">All Employees</span><span class="roster-btn" onclick="showEmployees('all')">View Full Roster</span></div></div>
+<div class="card"><h2>Pricing Posture</h2><div class="stat"><span class="label">Grocery</span><span class="price-opt moderate" id="p-grocery" onclick="cyclePrice('grocery')">Moderate</span></div><div class="stat"><span class="label">Produce</span><span class="price-opt moderate" id="p-produce" onclick="cyclePrice('produce')">Moderate</span></div><div class="stat"><span class="label">Dairy</span><span class="price-opt moderate" id="p-dairy" onclick="cyclePrice('dairy')">Moderate</span></div><div class="stat"><span class="label">Milk</span><span class="price-opt moderate" id="p-milk" onclick="cyclePrice('milk')">Moderate</span></div><div class="stat"><span class="label">Frozen</span><span class="price-opt moderate" id="p-frozen" onclick="cyclePrice('frozen')">Moderate</span></div></div>
+<div class="card"><h2>Events Log</h2><div class="log" id="log"></div></div>
+</div>
+<div style="padding:0 20px 20px;display:flex;gap:10px;flex-wrap:wrap">
+<button class="btn" onclick="showEmployees('all')">Employees</button>
+<button class="btn btn-blue" onclick="showApplicants()">Job Applicants</button>
+<button class="btn btn-yellow" onclick="showStores()">Stores & Sales</button>
+<button class="btn" style="background:#a855f7;color:#fff" onclick="showFleet()">Fleet Management</button>
+<button class="btn" style="background:#06b6d4;color:#fff" onclick="showDailyOps()">Daily Operations</button>
+<button class="btn" style="background:#22c55e;color:#000" onclick="showBenchmark()">Daily Benchmark</button>
+</div>
+<div class="version">12.17.26 V0.09</div>
+<div class="overlay" id="overlay"><div class="overlay-card"><button class="close-btn" onclick="closeOverlay()">Close</button><h2 id="overlay-title"></h2><div id="overlay-content"></div></div></div>
 <script>
-// Truncated for this attempt - full file will be in next if this works
-alert('Test');
+const SAVE_KEY = "groceryEmpireV09";
+const roles = { driver: { base: 24, expMult: 0.8 }, mechanic: { base: 26, expMult: 0.9 }, dispatcher: { base: 28, expMult: 0.7 }, supervisor: { base: 32, expMult: 0.75 }, manager: { base: 75000, expMult: 2500 }, picker: { base: 16, expMult: 0.5 }, loader: { base: 17, expMult: 0.55 }, forklift: { base: 20, expMult: 0.65 } };
+const firstNames = ["Marcus", "Rosa", "Diego", "Elena", "James", "Sofia", "Carlos", "Ana", "Luis", "Maria", "Tony", "Grace", "Victor", "Nina", "Omar", "Lily", "Andre", "Camila", "Derek", "Faith"];
+const lastNames = ["Ruiz", "Delgado", "Torres", "Mendez", "Patel", "Okafor", "Vasquez", "Chen", "Nguyen", "Brooks", "Foster", "Reyes", "Santos", "Kim", "Garcia", "Lopez", "Hernandez", "Martinez", "Johnson", "Williams"];
+const cities = ["Los Angeles", "Anaheim", "Irvine", "Riverside", "San Diego", "Long Beach", "Santa Ana", "Huntington Beach", "Garden Grove", "Oceanside", "Ontario", "Pomona", "Corona", "Temecula", "Escondido", "Carlsbad", "Fullerton", "Orange", "Pasadena", "Glendale", "Burbank", "Torrance", "Downey", "West Covina", "El Monte", "Inglewood", "Costa Mesa", "Mission Viejo", "Lakewood", "Whittier"];
+const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+function rand(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+function nm() { return firstNames[rand(0, firstNames.length - 1)] + " " + lastNames[rand(0, lastNames.length - 1)]; }
+function calcPay(role, years) {
+  const r = roles[role];
+  if (!r) return 20;
+  if (role === "manager") return Math.round(r.base + years * r.expMult);
+  return Math.round((r.base + years * r.expMult) * 100) / 100;
+}
+function isUnion(role) { return role === "driver" || role === "mechanic"; }
+function getOffDays() {
+  const d1 = rand(0, 6);
+  let d2 = rand(0, 6);
+  while (d2 === d1) d2 = rand(0, 6);
+  const offs = [d1, d2].sort(function(a,b){return a-b;});
+  // Ensure consecutive off days for benchmark
+  if (offs[1] - offs[0] !== 1) {
+    offs[1] = (offs[0] + 1) % 7;
+    if (offs[1] === offs[0]) offs[1] = (offs[0] + 1) % 7;
+  }
+  return offs.sort(function(a,b){return a-b;});
+}
+function createEmployee(role, location) {
+  const years = rand(0, 18);
+  const shift = ["morning", "afternoon", "night"][rand(0, 2)];
+  return {
+    id: Math.random().toString(36).substr(2, 9),
+    name: nm(),
+    role: role,
+    pay: calcPay(role, years),
+    specialty: ["route pro", "safety first", "speed demon", "team player", "night owl", "steady hand", "detail oriented"][rand(0, 6)],
+    attitude: ["positive", "neutral", "gruff", "eager", "burned out"][rand(0, 4)],
+    years: years,
+    location: location || "DC / Central",
+    union: isUnion(role),
+    discipline: { writeups: 0, suspensions: 0, points: 0, lastAction: null },
+    offDays: getOffDays(),
+    shift: shift,
+    dailyStats: { deliveries: 0, picks: 0, loads: 0, interactions: 0 },
+    totalDeliveries: 0,
+    totalPicks: 0,
+    lastActivity: ""
+  };
+}
+function generateInitialGame() {
+  const g = {
+    company: { name: "Terry's Family Markets", ticker: "TFM", cash: 50000000, stockPrice: 50.00, stockPrev: 50.00, stores: 300 },
+    drivers: [],
+    warehouse: [],
+    staff: [],
+    mechanics: [],
+    stores: [],
+    fleet: { tractors: [], trailers: [], forklifts: 120 },
+    pricing: { grocery: "moderate", produce: "moderate", dairy: "moderate", milk: "moderate", frozen: "moderate" },
+    cba: { grievances: 0, safetyRating: 100 },
+    events: [],
+    applicants: [],
+    lastPnlMonth: null,
+    lastSave: Date.now(),
+    dailyOps: []
+  };
+  for (let i = 0; i < 750; i++) g.drivers.push(createEmployee("driver", "Distribution / Routes"));
+  for (let i = 0; i < 200; i++) g.warehouse.push(createEmployee("picker", "DC Warehouse"));
+  for (let i = 0; i < 100; i++) g.warehouse.push(createEmployee("loader", "DC Warehouse"));
+  for (let i = 0; i < 50; i++) g.warehouse.push(createEmployee("forklift", "DC Warehouse"));
+  for (let i = 0; i < 15; i++) g.mechanics.push(createEmployee("mechanic", "Shop / DC"));
+  for (let i = 0; i < 12; i++) g.staff.push(createEmployee("dispatcher", "Dispatch Center"));
+  for (let i = 0; i < 18; i++) g.staff.push(createEmployee("supervisor", "Operations"));
+  for (let i = 0; i < 6; i++) g.staff.push(createEmployee("manager", "Corporate / Regional"));
+  for (let i = 0; i < 750; i++) {
+    g.fleet.tractors.push({ id: "tractor-" + i, type: Math.random() > 0.3 ? "owned" : "leased", year: 2024 + rand(0, 2), status: "active", cost: Math.random() > 0.3 ? 125000 : 0 });
+  }
+  for (let i = 0; i < 900; i++) {
+    g.fleet.trailers.push({ id: "trailer-" + i, type: Math.random() > 0.25 ? "owned" : "leased", year: 2023 + rand(0, 3), status: "active", cost: Math.random() > 0.25 ? 45000 : 0 });
+  }
+  for (let i = 0; i < 300; i++) {
+    const city = cities[rand(0, cities.length - 1)];
+    const monthlySales = rand(280000, 720000);
+    const monthlyCosts = Math.round(monthlySales * (0.78 + Math.random() * 0.18));
+    const profit = monthlySales - monthlyCosts;
+    const empCount = rand(14, 38);
+    const storeEmps = [];
+    storeEmps.push(createEmployee("manager", city + " Store"));
+    for (let e = 0; e < Math.min(4, empCount - 1); e++) {
+      storeEmps.push(createEmployee(rand(0, 1) ? "picker" : "loader", city + " Store"));
+    }
+    g.stores.push({ id: "store-" + i, name: "TFM " + city + " #" + (i + 1), city: city, monthlySales: monthlySales, monthlyCosts: monthlyCosts, profit: profit, employeeCount: empCount, namedEmployees: storeEmps, status: profit >= 0 ? "profitable" : "losing" });
+  }
+  return g;
+}
+let game = null;
+function loadGame() {
+  try {
+    const saved = localStorage.getItem(SAVE_KEY);
+    if (saved) {
+      game = JSON.parse(saved);
+      if (!game.fleet.tractors) game.fleet.tractors = [];
+      if (!game.dailyOps) game.dailyOps = [];
+      // Migrate: add shift field to employees missing it
+      getAllEmployees().forEach(function(e) {
+        if (!e.shift) e.shift = ["morning", "afternoon", "night"][rand(0, 2)];
+        if (!e.offDays || e.offDays.length !== 2) e.offDays = getOffDays();
+      });
+      log("Game loaded from save. Progress restored. V0.09 benchmark active.");
+      return;
+    }
+  } catch (e) {}
+  game = generateInitialGame();
+  log("New game started. Terry's Family Markets operating in real time. You are CEO. Open 7 days, 5-on/2-off schedules with consecutive days off.");
+  saveGame();
+}
+function saveGame() {
+  try {
+    game.lastSave = Date.now();
+    localStorage.setItem(SAVE_KEY, JSON.stringify(game));
+  } catch (e) { console.warn("Save failed", e); }
+}
+function log(msg) {
+  const now = new Date();
+  game.events.unshift({ time: now.toLocaleTimeString(), msg: msg });
+  if (game.events.length > 80) game.events.pop();
+  renderLog();
+  saveGame();
+}
+function renderLog() {
+  document.getElementById("log").innerHTML = game.events.map(function(e) { return "<div>" + e.time + ": " + e.msg + "</div>"; }).join("");
+}
+function updateClock() {
+  const now = new Date();
+  document.getElementById("clockTime").textContent = now.toLocaleTimeString();
+  document.getElementById("clockDate").textContent = now.toLocaleDateString();
+  document.getElementById("monthLabel").textContent = now.toLocaleString("default", { month: "long", year: "numeric" });
+  if (now.getDate() === 1 && game.lastPnlMonth !== now.getMonth()) {
+    game.lastPnlMonth = now.getMonth();
+    generatePnL();
+  }
+}
+function generatePnL() {
+  let totalRev = 0, totalCosts = 0;
+  game.stores.forEach(function(s) {
+    totalRev += s.monthlySales;
+    totalCosts += s.monthlyCosts;
+  });
+  const profit = totalRev - totalCosts;
+  game.company.cash += profit;
+  log("MONTHLY P&L: Revenue $" + totalRev.toLocaleString() + ", Costs $" + totalCosts.toLocaleString() + ", Profit $" + profit.toLocaleString());
+  let move = (profit / 2000000) * 0.4;
+  if (game.cba.grievances > 15) move -= 1.2;
+  game.company.stockPrev = game.company.stockPrice;
+  game.company.stockPrice = Math.max(10, game.company.stockPrice + move);
+  render();
+  saveGame();
+}
+function render() {
+  document.getElementById("stockPrice").textContent = "$" + game.company.stockPrice.toFixed(2);
+  const chg = ((game.company.stockPrice - game.company.stockPrev) / game.company.stockPrev * 100).toFixed(2);
+  const el = document.getElementById("stockChange");
+  el.textContent = (chg >= 0 ? "+" : "") + chg + "%";
+  el.className = "change " + (chg >= 0 ? "up" : "down");
+  document.getElementById("cash").textContent = "$" + Math.round(game.company.cash).toLocaleString();
+  document.getElementById("grievances").textContent = game.cba.grievances;
+  const start = new Date(2026, 0, 1);
+  const age = (new Date() - start) / (1000 * 60 * 60 * 24 * 365);
+  document.getElementById("avgAge").textContent = age.toFixed(1);
+  document.getElementById("tractors").textContent = game.fleet.tractors.length;
+  document.getElementById("trailers").textContent = game.fleet.trailers.length;
+  ["grocery", "produce", "dairy", "milk", "frozen"].forEach(function(k) {
+    const pel = document.getElementById("p-" + k);
+    if (pel) {
+      pel.textContent = game.pricing[k].charAt(0).toUpperCase() + game.pricing[k].slice(1);
+      pel.className = "price-opt " + game.pricing[k];
+    }
+  });
+  document.getElementById("r-drivers").textContent = game.drivers.length;
+  document.getElementById("r-warehouse").textContent = game.warehouse.length;
+  document.getElementById("r-mechanics").textContent = game.mechanics.length;
+  document.getElementById("r-staff").textContent = game.staff.length;
+  renderBenchmark();
+}
+function cyclePrice(k) {
+  const opts = ["aggressive", "moderate", "greedy"];
+  const i = opts.indexOf(game.pricing[k]);
+  game.pricing[k] = opts[(i + 1) % 3];
+  const labels = { aggressive: "Aggressive pricing boosts volume but squeezes margins", moderate: "Balanced pricing holds steady", greedy: "Greedy pricing spikes short-term profit but drives customers away" };
+  log(k.charAt(0).toUpperCase() + k.slice(1) + " pricing set to " + game.pricing[k] + ". " + labels[game.pricing[k]] + ".");
+  game.stores.forEach(function(s) {
+    if (game.pricing[k] === "aggressive") s.monthlySales = Math.round(s.monthlySales * 1.02);
+    if (game.pricing[k] === "greedy") s.monthlySales = Math.round(s.monthlySales * 0.97);
+    s.profit = s.monthlySales - s.monthlyCosts;
+    s.status = s.profit >= 0 ? "profitable" : "losing";
+  });
+  render();
+  saveGame();
+}
+function getAllEmployees() {
+  return game.drivers.concat(game.warehouse, game.mechanics, game.staff);
+}
+function isWorkingToday(emp) {
+  const today = new Date().getDay();
+  return emp.offDays.indexOf(today) === -1;
+}
+function getShiftCounts() {
+  const counts = { morning: 0, afternoon: 0, night: 0 };
+  const working = getAllEmployees().filter(isWorkingToday);
+  working.forEach(function(e) {
+    const s = e.shift || "morning";
+    counts[s] = (counts[s] || 0) + 1;
+  });
+  return counts;
+}
+function renderBenchmark() {
+  const counts = getShiftCounts();
+  const total = counts.morning + counts.afternoon + counts.night;
+  document.getElementById("morningCount").textContent = counts.morning;
+  document.getElementById("afternoonCount").textContent = counts.afternoon;
+  document.getElementById("nightCount").textContent = counts.night;
+  document.getElementById("shiftCoverage").textContent = total + " working today";
+  const bar = document.getElementById("shiftBar");
+  if (total > 0) {
+    bar.innerHTML = '<div class="shift-seg shift-morning" style="width:' + (counts.morning/total*100) + '%">' + Math.round(counts.morning/total*100) + '%</div>' +
+      '<div class="shift-seg shift-afternoon" style="width:' + (counts.afternoon/total*100) + '%">' + Math.round(counts.afternoon/total*100) + '%</div>' +
+      '<div class="shift-seg shift-night" style="width:' + (counts.night/total*100) + '%">' + Math.round(counts.night/total*100) + '%</div>';
+  } else {
+    bar.innerHTML = '';
+  }
+  // Consecutive off days check
+  const sample = game.drivers.slice(0, 50);
+  let consec = 0;
+  sample.forEach(function(d) {
+    const o = d.offDays;
+    if (o.length === 2 && ((o[1] - o[0] === 1) || (o[0] === 0 && o[1] === 6))) consec++;
+  });
+  document.getElementById("consecOff").textContent = consec + " of 50 sampled have consecutive days off";
+  const met = counts.morning > 0 && counts.afternoon > 0 && counts.night > 0 && consec >= 40;
+  document.getElementById("benchMet").textContent = met ? "YES" : "NO";
+  document.getElementById("benchMet").style.color = met ? "#4ade80" : "#ef4444";
+}
+function showBenchmark() {
+  const counts = getShiftCounts();
+  document.getElementById("overlay-title").textContent = "Daily Benchmark Detail";
+  document.getElementById("overlay-content").innerHTML = '
+    <p>Morning shift (5am-1pm): ' + counts.morning + ' employees</p>
+    <p>Afternoon shift (1pm-9pm): ' + counts.afternoon + ' employees</p>
+    <p>Night shift (9pm-5am): ' + counts.night + ' employees</p>
+    <p style="margin-top:12px">Benchmark requires coverage across all three shifts and at least 80% of sampled drivers on consecutive days off.</p>
+    <p style="margin-top:12px;color:#facc15">Current status: ' + (document.getElementById("benchMet").textContent) + '</p>
+  ';
+  document.getElementById("overlay").classList.add("open");
+}
+function showEmployees(filter) {
+  let list = getAllEmployees();
+  let title = "All Employees (" + list.length + ")";
+  if (filter === "drivers") { list = game.drivers; title = "Drivers - Union (" + list.length + ")"; }
+  if (filter === "warehouse") { list = game.warehouse; title = "Warehouse (" + list.length + ")"; }
+  if (filter === "mechanics") { list = game.mechanics; title = "Mechanics - Union (" + list.length + ")"; }
+  if (filter === "staff") { list = game.staff; title = "Staff - Non-Union (" + list.length + ")"; }
+  document.getElementById("overlay-title").textContent = title;
+  document.getElementById("overlay-content").innerHTML = '<div class="roster">' + list.slice(0, 150).map(function(p) {
+    const off = p.offDays.map(function(d) { return dayNames[d]; }).join(", ");
+    const working = isWorkingToday(p) ? "Working" : "Off";
+    return '
+    <div class="roster-item">
+      <div class="info">
+        ' + p.name + ' <span style="color:#9ca3af">(' + p.role + ')</span>' + (p.union ? '<span class="union-badge">UNION</span>' : '') + '<br>
+        <small>' + p.specialty + ' - ' + p.years + ' yrs - ' + p.location + '</small><br>
+        <span class="activity">' + working + ' today | Off: ' + off + ' | Shift: ' + (p.shift || 'n/a') + ' | Today: ' + (p.dailyStats.deliveries || p.dailyStats.picks || p.dailyStats.loads || 0) + ' | Total deliv/picks: ' + (p.totalDeliveries || p.totalPicks || 0) + '</span><br>
+        <span class="disc-points">Disc: ' + p.discipline.points + ' pts</span>
+      </div>
+      <div>
+        <span class="yrs">$' + p.pay.toLocaleString() + '</span><br>
+        <button class="btn btn-yellow" style="padding:3px 8px;font-size:11px;margin:2px" onclick="discipline(\'' + p.id + '\',\'writeup\')">Write-up</button>
+        <button class="btn btn-red" style="padding:3px 8px;font-size:11px;margin:2px" onclick="fireEmployee(\'' + p.id + '\')">Fire</button>
+      </div>
+    </div>';
+  }).join('') + (list.length > 150 ? '<p style="padding:10px;color:#9ca3af">Showing first 150. Use filters.</p>' : '') + '</div>';
+  document.getElementById("overlay").classList.add("open");
+}
+function discipline(id, type) {
+  let emp = null;
+  ["drivers", "warehouse", "mechanics", "staff"].forEach(function(b) {
+    const found = game[b].find(function(p) { return p.id === id; });
+    if (found) emp = found;
+  });
+  if (!emp) return;
+  if (type === "writeup") {
+    emp.discipline.writeups += 1;
+    emp.discipline.points += 1;
+    emp.discipline.lastAction = "Write-up";
+    log("Write-up issued to " + emp.name + " (" + emp.role + "). Points: " + emp.discipline.points);
+  }
+  saveGame();
+  showEmployees(emp.role === "driver" ? "drivers" : emp.role === "mechanic" ? "mechanics" : (emp.role === "picker" || emp.role === "loader" || emp.role === "forklift") ? "warehouse" : "staff");
+}
+function fireEmployee(id) {
+  let found = null;
+  ["drivers", "warehouse", "mechanics", "staff"].forEach(function(b) {
+    const idx = game[b].findIndex(function(p) { return p.id === id; });
+    if (idx !== -1) {
+      found = game[b][idx];
+      game[b].splice(idx, 1);
+    }
+  });
+  if (found) {
+    const unionHit = found.union;
+    log("FIRED " + found.name + " (" + found.role + (unionHit ? " - UNION" : "") + ").");
+    if (unionHit) {
+      game.cba.grievances += found.discipline.points >= 4 ? 1 : 2;
+      game.company.stockPrice -= 0.4;
+      log("Union grievance filed. Stock impact.");
+    } else {
+      game.company.stockPrice -= 0.1;
+    }
+    game.applicants = [];
+    for (let i = 0; i < 4; i++) {
+      const years = rand(0, 14);
+      const role = found.role;
+      const offer = calcPay(role, years);
+      game.applicants.push({ id: Math.random().toString(36).substr(2, 9), name: nm(), role: role, years: years, pay: offer, specialty: ["route pro", "safety first", "speed demon", "team player"][rand(0, 3)], attitude: ["positive", "neutral", "eager"][rand(0, 2)], pitch: "Ready to work and contribute.", location: found.location || "Open", union: isUnion(role) });
+    }
+    log("New applicants available. Wage offers based on experience.");
+    render();
+    saveGame();
+    showApplicants();
+  }
+}
+function showApplicants() {
+  if (game.applicants.length === 0) {
+    document.getElementById("overlay-title").textContent = "Job Applicants";
+    document.getElementById("overlay-content").innerHTML = "<p>No open positions right now. Fire someone to generate applicants.</p>";
+  } else {
+    document.getElementById("overlay-title").textContent = "Job Applicants (" + game.applicants.length + ") - Experience-based wages";
+    document.getElementById("overlay-content").innerHTML = game.applicants.map(function(a) {
+      return '
+      <div class="applicant">
+        <h3>' + a.name + ' - ' + a.role + (a.union ? ' <span class="union-badge">UNION</span>' : '') + '</h3>
+        <p>Experience: ' + a.years + ' yrs | ' + a.specialty + ' | ' + a.attitude + '</p>
+        <div class="wage-offer">
+          <strong>Experience-Based Wage Offer:</strong> $' + a.pay.toLocaleString() + (a.role === "manager" ? " / year" : " / hour") + '
+        </div>
+        <div class="actions">
+          <button class="btn" style="padding:6px 14px" onclick="hireApplicant(\'' + a.id + '\')">Hire at Offer</button>
+          <button class="btn btn-red" style="padding:6px 14px" onclick="passApplicant(\'' + a.id + '\')">Pass</button>
+        </div>
+      </div>';
+    }).join("");
+  }
+  document.getElementById("overlay").classList.add("open");
+}
+function hireApplicant(id) {
+  const idx = game.applicants.findIndex(function(a) { return a.id === id; });
+  if (idx === -1) return;
+  const a = game.applicants[idx];
+  game.applicants.splice(idx, 1);
+  const emp = createEmployee(a.role, a.location);
+  emp.name = a.name;
+  emp.years = a.years;
+  emp.pay = a.pay;
+  emp.specialty = a.specialty;
+  emp.attitude = a.attitude;
+  const bucket = a.role === "driver" ? "drivers" : a.role === "mechanic" ? "mechanics" : (a.role === "picker" || a.role === "loader" || a.role === "forklift") ? "warehouse" : "staff";
+  game[bucket].push(emp);
+  log("HIRED " + a.name + " as " + a.role + " at $" + a.pay.toLocaleString() + ".");
+  game.company.stockPrice += 0.08;
+  render();
+  saveGame();
+  showApplicants();
+}
+function passApplicant(id) {
+  const idx = game.applicants.findIndex(function(a) { return a.id === id; });
+  if (idx !== -1) {
+    game.applicants.splice(idx, 1);
+    log("Passed on applicant.");
+    saveGame();
+    showApplicants();
+  }
+}
+function showStores() {
+  const profitable = game.stores.filter(function(s) { return s.status === "profitable"; }).length;
+  const losing = game.stores.length - profitable;
+  document.getElementById("overlay-title").textContent = "Stores (" + game.stores.length + ") - " + profitable + " Profitable / " + losing + " Losing";
+  document.getElementById("overlay-content").innerHTML = '<div id="store-list" class="roster">' + game.stores.slice(0, 100).map(function(s) {
+    return '
+    <div class="store-item ' + s.status + '" onclick="showStoreDetail(\'' + s.id + '\')">
+      <strong>' + s.name + '</strong> - ' + s.city + '<br>
+      <small>Sales: $' + s.monthlySales.toLocaleString() + ' | Profit: $' + s.profit.toLocaleString() + ' | Emps: ' + s.employeeCount + '</small>
+    </div>';
+  }).join('') + '<p style="color:#9ca3af;padding:10px">Showing first 100 stores.</p></div>';
+  document.getElementById("overlay").classList.add("open");
+}
+function showStoreDetail(id) {
+  const s = game.stores.find(function(st) { return st.id === id; });
+  if (!s) return;
+  document.getElementById("overlay-title").textContent = s.name;
+  document.getElementById("overlay-content").innerHTML = '
+    <p>Status: <span style="color:' + (s.status === 'profitable' ? '#4ade80' : '#ef4444') + '">' + s.status.toUpperCase() + '</span></p>
+    <p>Monthly Sales: $' + s.monthlySales.toLocaleString() + ' | Profit: $' + s.profit.toLocaleString() + '</p>
+    <p>Employees: ' + s.employeeCount + '</p>
+    <button class="btn" onclick="showStores()">Back</button>
+  ';
+}
+function showFleet() {
+  const ownedT = game.fleet.tractors.filter(function(t) { return t.type === "owned"; }).length;
+  const leasedT = game.fleet.tractors.length - ownedT;
+  const ownedTr = game.fleet.trailers.filter(function(t) { return t.type === "owned"; }).length;
+  const leasedTr = game.fleet.trailers.length - ownedTr;
+  document.getElementById("overlay-title").textContent = "Fleet Management";
+  document.getElementById("overlay-content").innerHTML = '
+    <p>Tractors: ' + game.fleet.tractors.length + ' (' + ownedT + ' owned / ' + leasedT + ' leased)</p>
+    <p>Trailers: ' + game.fleet.trailers.length + ' (' + ownedTr + ' owned / ' + leasedTr + ' leased)</p>
+    <div class="actions" style="margin:12px 0">
+      <button class="btn" onclick="buyEquipment(\'' + 'tractor' + '\',\'' + 'owned' + '\')">Buy Tractor ($125k)</button>
+      <button class="btn btn-blue" onclick="buyEquipment(\'' + 'tractor' + '\',\'' + 'leased' + '\')">Lease Tractor</button>
+      <button class="btn" onclick="buyEquipment(\'' + 'trailer' + '\',\'' + 'owned' + '\')">Buy Trailer ($45k)</button>
+      <button class="btn btn-blue" onclick="buyEquipment(\'' + 'trailer' + '\',\'' + 'leased' + '\')">Lease Trailer</button>
+    </div>
+    <h3 style="color:#60a5fa;margin-top:16px">Recent Tractors (sample)</h3>
+    <div class="roster">' + game.fleet.tractors.slice(0, 20).map(function(t) {
+      return '
+      <div class="fleet-item">
+        ' + t.id + ' | ' + t.type.toUpperCase() + ' | ' + t.year + ' | ' + t.status + '
+        <button class="btn btn-red" style="padding:4px 10px;font-size:12px" onclick="sellEquipment(\'' + t.id + '\',\'' + 'tractor' + '\')">Sell/Return</button>
+      </div>';
+    }).join('') + '</div>
+  ';
+  document.getElementById("overlay").classList.add("open");
+}
+function buyEquipment(kind, type) {
+  const cost = kind === "tractor" ? (type === "owned" ? 125000 : 1800) : (type === "owned" ? 45000 : 650);
+  if (game.company.cash < cost) {
+    log("Not enough cash for purchase/lease.");
+    return;
+  }
+  game.company.cash -= cost;
+  const item = { id: kind + "-" + Date.now(), type: type, year: 2026, status: "active", cost: type === "owned" ? cost : 0 };
+  if (kind === "tractor") game.fleet.tractors.push(item);
+  else game.fleet.trailers.push(item);
+  log((type === "owned" ? "Purchased" : "Leased") + " new " + kind + " for $" + cost.toLocaleString() + ".");
+  render();
+  saveGame();
+  showFleet();
+}
+function sellEquipment(id, kind) {
+  const arr = kind === "tractor" ? game.fleet.tractors : game.fleet.trailers;
+  const idx = arr.findIndex(function(x) { return x.id === id; });
+  if (idx === -1) return;
+  const item = arr[idx];
+  const refund = item.type === "owned" ? Math.round(item.cost * 0.6) : 0;
+  game.company.cash += refund;
+  arr.splice(idx, 1);
+  log((item.type === "owned" ? "Sold" : "Returned lease on") + " " + kind + ". Cash +$" + refund.toLocaleString() + ".");
+  render();
+  saveGame();
+  showFleet();
+}
+function showDailyOps() {
+  const today = dayNames[new Date().getDay());
+  const workingDrivers = game.drivers.filter(isWorkingToday).length;
+  const workingWh = game.warehouse.filter(isWorkingToday).length;
+  document.getElementById("overlay-title").textContent = "Daily Operations - " + today;
+  document.getElementById("overlay-content").innerHTML = '
+    <p>Working today: ' + workingDrivers + ' drivers, ' + workingWh + ' warehouse</p>
+    <p>Open 7 days/week. All employees on 5-on / 2-off schedules with consecutive days off.</p>
+    <h3 style="color:#60a5fa;margin:12px 0">Recent Activity Samples</h3>
+    <div class="log">' + ((game.dailyOps || []).slice(0, 30).map(function(o) { return "<div>" + o + "</div>"; }).join("") || "<div>Activities generating in real time...</div>") + '</div>
+  ';
+  document.getElementById("overlay").classList.add("open");
+}
+function closeOverlay() { document.getElementById("overlay").classList.remove("open"); }
+function simTick() {
+  const now = new Date();
+  const hour = now.getHours();
+  const today = now.getDay();
+  if (hour >= 5 && hour <= 23) {
+    if (hour === 5 && now.getMinutes() < 10 && Math.random() < 0.3) {
+      getAllEmployees().forEach(function(e) { e.dailyStats = { deliveries: 0, picks: 0, loads: 0, interactions: 0 }; });
+    }
+    const workingDrivers = game.drivers.filter(function(d) { return isWorkingToday(d); });
+    if (workingDrivers.length && Math.random() < 0.4) {
+      const d = workingDrivers[rand(0, workingDrivers.length - 1)];
+      const loads = rand(1, 3);
+      d.dailyStats.deliveries += loads;
+      d.totalDeliveries += loads;
+      d.lastActivity = "Completed " + loads + " load(s)";
+      if (Math.random() < 0.15) {
+        const msg = "Driver " + d.name + " completed " + loads + " delivery load(s) to stores.";
+        game.dailyOps.unshift(msg);
+        if (game.dailyOps.length > 100) game.dailyOps.pop();
+        if (Math.random() < 0.3) log(msg);
+      }
+    }
+    const workingPickers = game.warehouse.filter(function(w) { return w.role === "picker" && isWorkingToday(w); });
+    if (workingPickers.length && Math.random() < 0.3) {
+      const p = workingPickers[rand(0, workingPickers.length - 1)];
+      const picks = rand(80, 220);
+      p.dailyStats.picks += picks;
+      p.totalPicks += picks;
+      if (Math.random() < 0.1) {
+        const msg = "Picker " + p.name + " picked " + picks + " cases.";
+        game.dailyOps.unshift(msg);
+        if (Math.random() < 0.2) log(msg);
+      }
+    }
+    const supers = game.staff.filter(function(s) { return (s.role === "supervisor" || s.role === "manager") && isWorkingToday(s); });
+    if (supers.length && Math.random() < 0.15) {
+      const s = supers[rand(0, supers.length - 1)];
+      s.dailyStats.interactions += 1;
+      const scenarios = [
+        "Supervisor " + s.name + " coached a driver on route efficiency.",
+        "Manager " + s.name + " reviewed daily load plan with dispatch.",
+        "Supervisor " + s.name + " checked in with warehouse team on picks.",
+        "Manager " + s.name + " addressed a minor employee concern."
+      ];
+      const msg = scenarios[rand(0, scenarios.length - 1)];
+      game.dailyOps.unshift(msg);
+      if (Math.random() < 0.25) log(msg);
+    }
+    if (Math.random() < 0.1) {
+      const disp = game.staff.find(function(s) { return s.role === "dispatcher" && isWorkingToday(s); });
+      if (disp) {
+        const msg = "Dispatcher " + disp.name + " assigned loads to " + rand(8, 25) + " drivers for today's routes.";
+        game.dailyOps.unshift(msg);
+        if (Math.random() < 0.2) log(msg);
+      }
+    }
+    const tickRev = rand(1200, 3800);
+    const tickCost = rand(800, 2800);
+    game.company.cash += tickRev - tickCost;
+    if (Math.random() < 0.05) {
+      const st = game.stores[rand(0, game.stores.length - 1)];
+      st.monthlySales = Math.round(st.monthlySales * (0.97 + Math.random() * 0.06));
+      st.profit = st.monthlySales - st.monthlyCosts;
+      st.status = st.profit >= 0 ? "profitable" : "losing";
+    }
+  }
+  render();
+  if (Math.random() < 0.2) saveGame();
+}
+loadGame();
+setInterval(updateClock, 1000);
+setInterval(simTick, 3000);
+updateClock();
+render();
 </script>
 </body>
 </html>
